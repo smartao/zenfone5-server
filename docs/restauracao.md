@@ -26,6 +26,10 @@ python3 scripts/conferir-firmware.py ~/Downloads/UL-ASUS_T00F-WW-2.22.40.540-use
 | `dnx_fwr_ctp_a500cg.bin` | `d149857177c9fa7b5db4b5ec5959824e` |
 | `ifwi_ctp_a500cg.bin` (59.49) | `dc31eee8e35f646caf76ac23ed1e00d9` |
 
+## Backup deste aparelho
+
+Há um backup conferido das [partições pequenas](particoes.md) no PC, feito com `scripts/backup-twrp.sh`. Ele não inclui `system`, `cache` nem `data`. Os arquivos não entram no repositório, porque podem conter o IMEI. A restauração a partir dele não foi testada.
+
 ## Limites
 
 - O zip exige região WW, Android 4.4.2 e `ASUS_T00F`, lidos do recovery em uso. Com TWRP instalado, voltar antes o `recovery.img` deste zip.

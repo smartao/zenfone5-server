@@ -19,7 +19,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, comparação dos arquivos de desbloqueio e leitura da bateria | Concluídas |
 | 2, primeira gravação: `fastboot` modificado | Feita; o fastboot voltou a abrir |
 | 2, `dnx` (da ASUS) e `ifwi` (modificado) | Feitas; IFWI 59.A1. Android de fábrica iniciou; teste de um dia dispensado |
-| 2, TWRP 3.0.M5 | Gravado e abriu; backup ainda não registrado |
+| 2, TWRP 3.0.M5 | Gravado e abriu; backup das partições pequenas conferido |
 | 2, ROM | **Não instalada** |
 | 3. Termux, SSH e serviços | Não iniciada |
 
@@ -36,7 +36,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | CPU | Intel Atom Z2560, x86 de 32 bits, 2 núcleos / 4 threads | `adb` |
 | RAM | 2 GB (2032032 kB) | `adb` |
 | `/system` e `/data` | 1,2 GB e 4,9 GB | `adb` |
-| Memória interna | Provavelmente 8 GB | **Dedução** pelo tamanho do `/data` |
+| Memória interna | 8 GB (7626752 KiB) | TWRP, `/proc/partitions` |
 
 ## Índice
 
@@ -44,6 +44,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 - [Diário: Etapa 2, preparação](docs/diario/etapa-2-preparacao.md): pesquisa, firmware e arquivos
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM (em andamento)
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
+- [Mapa de partições](docs/particoes.md)
 - [Riscos](docs/riscos.md)
 - [Fontes](docs/fontes.md)
 - [Scripts](scripts/README.md)

@@ -224,9 +224,46 @@ Depois, selecionamos **RECOVERY** no menu do droidboot.
 
 Isso confirma que o aparelho aceita um recovery não oficial e que o TWRP 3.0.M5 abre neste T00J.
 
-## 13. Pendente
+## 13. Backup pelo TWRP
 
-- Backup pelo TWRP, incluindo a partição `factory`, antes de qualquer wipe.
+Decidimos copiar as partições pequenas, e não a memória inteira: há relato de leituras corrompidas com este TWRP em blocos grandes. O `system` volta pelo zip da ASUS, e `data` e `cache` ficaram de fora.
+
+Reconhecimento, só leitura:
+
+```bash
+adb devices                      # <SERIAL>  recovery
+adb shell cat /proc/partitions
+adb shell ls -l /dev/block/by-name/
+adb shell cat /etc/recovery.fstab
+adb shell df
+```
+
+`ls -l /dev/block/platform/*/by-*` não existe neste aparelho; o caminho é `/dev/block/by-name`. Os avisos `__bionic_open_tzdata` apareceram e não impediram os comandos. Ver o [mapa de partições](../particoes.md).
+
+```bash
+bash backup-twrp.sh
+```
+
+```text
+OK   mmcblk0boot0 (4194304 bytes)
+OK   mmcblk0boot1 (4194304 bytes)
+OK   mmcblk0gp0 (8388608 bytes)
+OK   mmcblk0p1 (134217728 bytes)
+OK   mmcblk0p2 (8388608 bytes)
+OK   mmcblk0p3 (33554432 bytes)
+OK   mmcblk0p4 (8388608 bytes)
+OK   mmcblk0p5 (33554432 bytes)
+OK   mmcblk0p7 (201326592 bytes)
+OK   mmcblk0p8 (33554432 bytes)
+OK   arquivos de /factory
+BACKUP CONFERIDO
+```
+
+Cada partição foi lida duas vezes e comparada com a cópia no PC. Falta guardar uma segunda cópia fora do PC.
+
+## 14. Pendente
+
+- Guardar uma cópia do backup fora do PC.
 - Confirmar que este TWRP instala a LineageOS 18.1.
 - Wipe e ROM: não executados.
 

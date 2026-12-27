@@ -1,7 +1,7 @@
 # Plano da Etapa 2: desbloqueio, TWRP e ROM
 
 > [!CAUTION]
-> **Em andamento.** Feitas a fase 1 e as três gravações da fase 2. O Android iniciou. O teste de um dia (fase 3) foi dispensado, porque o aparelho quase não é usado. Na fase 4, o TWRP foi gravado e abriu; o backup ainda não foi registrado. A fase 5 não foi executada. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
+> **Em andamento.** Feitas a fase 1 e as três gravações da fase 2. O Android iniciou. O teste de um dia (fase 3) foi dispensado, porque o aparelho quase não é usado. Na fase 4, o TWRP foi gravado e abriu; o backup das partições pequenas foi feito e conferido (sem `system`, `cache` e `data`). A fase 5 não foi executada. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
 
 | Fase | O que muda no celular | Risco | Como voltar | Só avança se |
 |---|---|---|---|---|
