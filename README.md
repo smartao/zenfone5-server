@@ -18,11 +18,12 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, fase 1: preparar e conferir arquivos no PC | Concluída |
 | 2, comparação dos arquivos de desbloqueio e leitura da bateria | Concluídas |
 | 2, primeira gravação: `fastboot` modificado | Feita; o fastboot voltou a abrir |
-| 2, `dnx` (da ASUS) e `ifwi` (modificado) | Feitas; IFWI 59.A1. Android de fábrica iniciou; teste de estabilidade em andamento |
-| 2, TWRP e ROM | **Não executados** |
+| 2, `dnx` (da ASUS) e `ifwi` (modificado) | Feitas; IFWI 59.A1. Android de fábrica iniciou; teste de um dia dispensado |
+| 2, TWRP 3.0.M5 | Gravado e abriu; backup ainda não registrado |
+| 2, ROM | **Não instalada** |
 | 3. Termux, SSH e serviços | Não iniciada |
 
-**As três gravações do desbloqueio foram feitas. O Android inicia. Falta um dia de uso sem travamentos e comprovar que o bootloader aceita um recovery não assinado.**
+**As três gravações do desbloqueio foram feitas. O aparelho aceita um recovery não oficial (TWRP). Nenhum wipe foi feito e a ROM não foi instalada.**
 
 ## Aparelho
 

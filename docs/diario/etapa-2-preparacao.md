@@ -1,6 +1,6 @@
 # Etapa 2: preparação e desbloqueio (27/12/2026)
 
-**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. Android de fábrica iniciando; estabilidade em teste.** As seções 1 a 8 foram feitas sem gravar nada.
+**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. TWRP 3.0.M5 gravado e abrindo. ROM não instalada.** As seções 1 a 8 foram feitas sem gravar nada.
 
 ## 1. A ROM aceita o bootloader do 4.4?
 
@@ -201,12 +201,36 @@ up time: 00:00:18, idle time: 00:00:38, sleep time: 00:00:00
 
 O celular carregou normalmente, com o Android de fábrica e o `adb` respondendo.
 
-**Teste de estabilidade:** começou em 27/12/2026 às 14:10 (São Paulo), com duração prevista de um dia, antes do TWRP. Ainda sem resultado sobre travamentos.
+**Teste de estabilidade:** começou às 14:10 (São Paulo) e foi dispensado em seguida, porque o aparelho quase não é usado. Portanto, **não sabemos se há travamentos** depois do desbloqueio.
 
-## 12. Pendente
+## 12. Gravação do TWRP 3.0.M5
 
-- Terminar o teste de estabilidade.
-- Comprovar que o bootloader aceita um recovery não assinado. A versão 59.A1 sozinha não prova isso.
-- TWRP e ROM: não gravados.
+Decisão confirmada antes de executar.
 
-**Volta, se for preciso** (não testada): gravar `fastboot`, `dnx` e `ifwi` da pasta `volta/`, sem reiniciar entre eles.
+```bash
+cd ~/zenfone-etapa2 && md5sum -c MD5SUMS && adb reboot bootloader
+sudo fastboot flash recovery twrp/twrp-3.0.M5.img
+```
+
+```text
+Sending 'recovery' (12246 KB)                      OKAY [  1.784s]
+Writing 'recovery'                                 OKAY [  1.124s]
+Finished. Total time: 4.820s
+```
+
+Depois, selecionamos **RECOVERY** no menu do droidboot.
+
+**Problema:** na primeira tentativa apareceu um ícone de USB e, em seguida, uma tela de bateria zerada, com a bateria em 100%. A causa não foi identificada. Depois de reiniciar, o TWRP abriu, na tela "Keep System Read only?".
+
+Isso confirma que o aparelho aceita um recovery não oficial e que o TWRP 3.0.M5 abre neste T00J.
+
+## 13. Pendente
+
+- Backup pelo TWRP, incluindo a partição `factory`, antes de qualquer wipe.
+- Confirmar que este TWRP instala a LineageOS 18.1.
+- Wipe e ROM: não executados.
+
+**Volta, se for preciso** (não testada):
+
+- O zip da ASUS exige o recovery oficial: antes, `sudo fastboot flash recovery volta/recovery.img`.
+- Para desfazer o desbloqueio: gravar `fastboot`, `dnx` e `ifwi` da pasta `volta/`, sem reiniciar entre eles.
