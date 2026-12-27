@@ -1,6 +1,6 @@
 # Etapa 2: preparação e desbloqueio (27/12/2026)
 
-**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. TWRP 3.0.M5 gravado e abrindo. ROM não instalada.** As seções 1 a 8 foram feitas sem gravar nada.
+**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. TWRP 3.0.M5 gravado e abrindo. A instalação da ROM está em [outra página](etapa-2-instalacao.md).** As seções 1 a 8 foram feitas sem gravar nada.
 
 ## 1. A ROM aceita o bootloader do 4.4?
 
@@ -261,11 +261,9 @@ BACKUP CONFERIDO
 
 Cada partição foi lida duas vezes e comparada com a cópia no PC. Falta guardar uma segunda cópia fora do PC.
 
-## 14. Pendente
+## 14. Continuação
 
-- Guardar uma cópia do backup fora do PC.
-- Confirmar que este TWRP instala a LineageOS 18.1.
-- Wipe e ROM: não executados.
+O wipe e a instalação da ROM estão em [Etapa 2, instalação](etapa-2-instalacao.md).
 
 **Volta, se for preciso** (não testada):
 

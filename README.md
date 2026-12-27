@@ -24,9 +24,11 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Estabilidade em repouso | **Não testada** |
 | 3. Termux, SSH e serviços | Não iniciada |
 
-**As três gravações do desbloqueio foram feitas. O aparelho aceita um recovery não oficial (TWRP). Nenhum wipe foi feito e a ROM não foi instalada.**
+**O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados.**
 
 ## Aparelho
+
+Dados de antes da instalação, com o Android de fábrica:
 
 | Item | Valor | Como sabemos |
 |---|---|---|
@@ -43,7 +45,8 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 
 - [Diário: Etapa 1](docs/diario/etapa-1.md): conexão, cabos e dados do aparelho
 - [Diário: Etapa 2, preparação](docs/diario/etapa-2-preparacao.md): pesquisa, firmware e arquivos
-- [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM (em andamento)
+- [Diário: Etapa 2, instalação](docs/diario/etapa-2-instalacao.md): wipe, ROM e conferências
+- [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)
 - [Riscos](docs/riscos.md)
