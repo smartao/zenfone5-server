@@ -1,6 +1,6 @@
 # Etapa 2: preparação e desbloqueio (27/12/2026)
 
-**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. Boot do Android ainda não testado.** As seções 1 a 8 foram feitas sem gravar nada.
+**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. Android de fábrica iniciando; estabilidade em teste.** As seções 1 a 8 foram feitas sem gravar nada.
 
 ## 1. A ROM aceita o bootloader do 4.4?
 
@@ -180,9 +180,32 @@ Conferência na tela depois do reinício:
 
 O fastboot continua respondendo.
 
-## 11. Pendente
+## 11. Primeiro boot após o desbloqueio
 
-- Iniciar o Android e usar por um dia, observando travamentos.
+```bash
+sudo fastboot devices
+sudo fastboot reboot
+adb devices
+adb shell getprop ro.build.version.incremental
+adb shell uptime
+```
+
+```text
+<SERIAL>	 FASTBOOT Interface
+Rebooting                                          OKAY [  0.320s]
+List of devices attached
+<SERIAL>	device
+WW_a501cg-WW_user_2.22.40.54_20151120_16-user-20151120
+up time: 00:00:18, idle time: 00:00:38, sleep time: 00:00:00
+```
+
+O celular carregou normalmente, com o Android de fábrica e o `adb` respondendo.
+
+**Teste de estabilidade:** começou em 27/12/2026 às 14:10 (São Paulo), com duração prevista de um dia, antes do TWRP. Ainda sem resultado sobre travamentos.
+
+## 12. Pendente
+
+- Terminar o teste de estabilidade.
 - Comprovar que o bootloader aceita um recovery não assinado. A versão 59.A1 sozinha não prova isso.
 - TWRP e ROM: não gravados.
 

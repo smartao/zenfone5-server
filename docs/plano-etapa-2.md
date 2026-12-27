@@ -1,7 +1,7 @@
 # Plano da Etapa 2: desbloqueio, TWRP e ROM
 
 > [!CAUTION]
-> **Em andamento.** Feitas a fase 1 e as três gravações da fase 2. Falta testar o boot do Android; as fases 3 a 5 não foram executadas. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
+> **Em andamento.** Feitas a fase 1 e as três gravações da fase 2. O Android iniciou; a fase 3 começou em 27/12 às 14:10 (São Paulo). As fases 4 e 5 não foram executadas. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
 
 | Fase | O que muda no celular | Risco | Como voltar | Só avança se |
 |---|---|---|---|---|
