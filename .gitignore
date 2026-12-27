@@ -1,4 +1,21 @@
+# Nunca versionar: backup (pode conter o IMEI), firmware e binários de terceiros.
+backup-*/
+factory-arquivos/
+zenfone-etapa2/
+/desbloqueio/
+/volta/
+/twrp/
+MD5SUMS
+mapa.txt
+partitions.txt
 *.img
 *.bin
 *.zip
-backup-*/
+*.apk
+*.pem
+
+# Chaves e segredos (fases futuras)
+.env
+*.key
+id_rsa*
+id_ed25519*
