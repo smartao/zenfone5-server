@@ -1,0 +1,88 @@
+# Etapa 2: preparação (27/12/2026)
+
+**Resultado até aqui: firmware de restauração autenticada e arquivos conferidos no PC. Nada foi gravado no celular.**
+
+## 1. A ROM aceita o bootloader do 4.4?
+
+O autor da [LineageOS 18.1](https://github.com/furkngld/lineage-18.1-asus-T00F) pede bootloader desbloqueado e "um TWRP compatível", sem citar versões. Lista o T00J como verificado e o Wi-Fi como funcionando (só 2,4 GHz).
+
+- **Confirmado:** nos arquivos lidos do código (`BoardConfig.mk` e `releasetools.py`), só há checagem de modelo. O script final dentro do zip não foi aberto.
+- **Suposição:** o bootloader do 4.4 deve servir. Não há relato de usuário com esta ROM.
+
+Escolhemos partir do 4.4, sem atualizar para o 5.0:
+
+| | Partir do 4.4 | Passar pelo 5.0 |
+|---|---|---|
+| Relato no XDA | Um T00J com a mesma versão instalou uma ROM Android 7 | Guia com 13 de 29 votos relatando problemas |
+| Gravações de risco | Só o desbloqueio | A atualização também regrava bootloader e IFWI |
+| Volta | Firmware atual | Não se rebaixa pela atualização normal |
+
+## 2. Certificado de atualização do celular
+
+Para saber se uma cópia não oficial de firmware é mesmo da ASUS, copiamos do aparelho o certificado que ele aceita (só leitura):
+
+```bash
+adb pull /system/etc/security/otacerts.zip ~/otacerts.zip
+unzip -l ~/otacerts.zip
+sha256sum ~/otacerts.zip
+```
+
+Há um único certificado, `releasekey.x509.pem`, com data de 20/11/2015. SHA-256 do `otacerts.zip`: `d449092af0e955da1f639d477c23592071b2efcf2b4cd40b83f6d273e0450513`.
+
+## 3. Primeira firmware: autêntica, mas de outro build
+
+Os links oficiais testados deram erro 404, e uma cópia em um site de downloads não baixou em dois navegadores. Uma cópia no Google Drive funcionou:
+
+```bash
+python3 conferir-firmware.py UL-ASUS_T00F-WW-2.22.40.54-user.zip ~/otacerts.zip
+```
+
+```text
+Tamanho: 796091139 bytes
+SHA-256: 6f810c335587ae339874be6a968c8488d5f172a849c14c2af3eeb1e58b7a5aea
+post-build=asus/WW_a500cg/ASUS_T00F:4.4.2/KVT49L/WW_user_2.22.40.54_20150527_44:user/release-keys
+APROVADO: assinado com o certificado do celular.
+```
+
+A assinatura é da ASUS, mas o build é de 27/05/2015 e o celular roda o de 20/11/2015.
+
+**Problemas no caminho:** o anexo com o script não chegou a ser salvo no PC. Resolvemos criando o arquivo pelo próprio terminal, com um heredoc (`cat > arquivo <<'FIM'`).
+
+## 4. A firmware certa: 2.22.40.540
+
+O mesmo número de versão foi distribuído como `2.22.40.540` para o build de novembro:
+
+```text
+Tamanho: 796130203 bytes
+SHA-256: 0a1110b4e2cb145f4b55eb989130b82f38f5298142ceb78bfda3d9c2aa0215b2
+post-build=asus/WW_a500cg/ASUS_T00F:4.4.2/KVT49L/WW_user_2.22.40.54_20151120_16:user/release-keys
+APROVADO: assinado com o certificado do celular.
+```
+
+## 5. T00J ou T00F?
+
+O script do zip só instala se o modelo for `ASUS_T00F`, e o Android ligado responde `ASUS_T00J`. Quem faz a checagem é o recovery, então lemos o que está dentro do zip:
+
+```bash
+python3 inspecionar-firmware.py UL-ASUS_T00F-WW-2.22.40.540-user.zip
+adb shell cat /system/build.prop | grep -nE 'T00F|T00J|a500cg|a501cg|asus.sku'
+```
+
+O recovery oficial e o `build.prop` gravado informam `ASUS_T00F`, região WW e Android 4.4.2. As checagens do zip passam. A instalação em si não foi testada.
+
+## 6. Arquivos de desbloqueio e TWRP
+
+```bash
+bash preparar-arquivos.sh
+```
+
+O zip e os sete arquivos passaram na conferência (`TUDO CERTO`). Isso prova que são os arquivos esperados, não que o desbloqueio vai funcionar.
+
+## 7. Pendente
+
+Aguardando a saída de dois comandos, ambos só de leitura:
+
+```bash
+python3 comparar-desbloqueio.py   # o que os arquivos modificados mudam
+adb shell dumpsys battery         # carga e estado da bateria
+```

@@ -1,0 +1,23 @@
+# Riscos
+
+## Aparelho
+
+- Gravar `dnx` ou `ifwi` errados, ou perder a conexão USB nessa hora, pode inutilizar o celular.
+- Travamentos depois do desbloqueio são relatados por vários donos, inclusive de T00J. A correção conhecida (`intel_idle.max_cstate`) não está na linha de comando do kernel da ROM.
+- O processo apaga todos os dados.
+
+## Nunca fazer
+
+- `fastboot oem partition` e `fastboot oem retrieve_partitions`: segundo uma análise técnica, podem estragar a área de inicialização.
+- Apagar ou gravar `factory`, `reserved`, `APD` e `ADF`.
+- Gravar o `boot.img` da ROM solto, fora do zip completo.
+- Usar **FACTORY RESET** no menu do droidboot.
+- Rodar o script do sigo inteiro.
+- Repetir uma gravação que falhou sem entender a causa.
+
+"OKAY" no fastboot não prova que gravou: conferir depois de reiniciar.
+
+## Depois de instalado
+
+- A ROM é de um desenvolvedor independente e usa kernel antigo (3.10). Usar só na rede de casa, sem contas principais e sem abrir portas no roteador.
+- A bateria tem cerca de 12 anos: local ventilado, evitar carga permanente (tomada com timer) e verificar se estufou.

@@ -1,1 +1,52 @@
 # zenfone5-server
+
+Registro da tentativa de transformar um ASUS ZenFone 5 de 2014 (ASUS_T00J / A501CG) em um servidor leve e laboratório de aprendizado, usando um PC com Linux Mint 22.3.
+
+> [!WARNING]
+> Este é um diário de um aparelho específico, não um tutorial testado. O desbloqueio do bootloader pode inutilizar o celular e **ainda não foi feito aqui**. Não copie comandos de gravação sem conferir o seu modelo e a sua firmware.
+
+## Objetivo
+
+Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Usos pretendidos, ainda não decididos: SSH, scripts Python, cron e um bot do Telegram que avise quando um site cair.
+
+## Situação em 27/12/2026
+
+| Etapa | Situação |
+|---|---|
+| 1. Conferir o aparelho e a conexão USB | Concluída |
+| Firmware de restauração | Encontrada e autenticada; restauração não testada |
+| 2, fase 1: preparar e conferir arquivos no PC | Concluída |
+| 2, comparação dos arquivos de desbloqueio e leitura da bateria | Pedidas, aguardando a saída |
+| 2, gravações no celular (desbloqueio, TWRP, ROM) | **Bloqueadas, não executadas** |
+| 3. Termux, SSH e serviços | Não iniciada |
+
+**Nada foi gravado no celular.**
+
+## Aparelho
+
+| Item | Valor | Como sabemos |
+|---|---|---|
+| Modelo | ASUS_T00J (ZenFone 5, A501CG) | `adb` |
+| Android / firmware | 4.4.2, WW 2.22.40.54, build 20151120_16 | `adb` |
+| Droidboot (fastboot) | 2.1, compilado em 20/11/2015 18:03:55 | Foto da tela |
+| IFWI | 59.49 | `adb` e foto |
+| CPU | Intel Atom Z2560, x86 de 32 bits, 2 núcleos / 4 threads | `adb` |
+| RAM | 2 GB (2032032 kB) | `adb` |
+| `/system` e `/data` | 1,2 GB e 4,9 GB | `adb` |
+| Memória interna | Provavelmente 8 GB | **Dedução** pelo tamanho do `/data` |
+
+## Índice
+
+- [Diário: Etapa 1](docs/diario/etapa-1.md): conexão, cabos e dados do aparelho
+- [Diário: Etapa 2, preparação](docs/diario/etapa-2-preparacao.md): pesquisa, firmware e arquivos
+- [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM (não executado)
+- [Restauração](docs/restauracao.md): firmware, checksums e limites
+- [Riscos](docs/riscos.md)
+- [Fontes](docs/fontes.md)
+- [Scripts](scripts/README.md)
+
+## O que não está no repositório
+
+Firmware da ASUS, TWRP e arquivos de desbloqueio (são de terceiros): só links e checksums. Também ficam de fora número de série, senhas, chaves e tokens.
+
+A licença MIT vale para os textos e scripts deste repositório, não para os arquivos de terceiros citados.
