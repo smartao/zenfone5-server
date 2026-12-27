@@ -13,6 +13,8 @@
 
 ## Fase 2: desbloquear
 
+O `fastboot` modificado vem de um build mais antigo (2.21.40.30, de 2014) que o instalado, com outro kernel. O `ifwi` passa de 59.49 para 59.A1.
+
 Condições: bateria acima de 80%, o cabo que funciona ligado direto ao PC, e o PC na tomada, sem suspender.
 
 | Ordem | Gravação | O que faz | Risco | Como voltar |

@@ -78,11 +78,48 @@ bash preparar-arquivos.sh
 
 O zip e os sete arquivos passaram na conferência (`TUDO CERTO`). Isso prova que são os arquivos esperados, não que o desbloqueio vai funcionar.
 
-## 7. Pendente
-
-Aguardando a saída de dois comandos, ambos só de leitura:
+## 7. O que os arquivos modificados mudam
 
 ```bash
-python3 comparar-desbloqueio.py   # o que os arquivos modificados mudam
-adb shell dumpsys battery         # carga e estado da bateria
+python3 comparar-desbloqueio.py
 ```
+
+```text
+== IFWI
+volta/ifwi_ctp_a500cg.bin 2031600 bytes, versao 00.00 posicao 0x20370
+desbloqueio/ifwi_ctp_a500cg.bin 2031600 bytes, versao 00.00 posicao 0x20370
+== FASTBOOT
+volta (ASUS):  13800448 bytes, 225 arquivos no ramdisk, build 2.22.40.54_20151120_16
+desbloqueio:   13804544 bytes, 232 arquivos no ramdisk, build 2.21.40.30_20141208_43
+parte antes do ramdisk (kernel) igual: False
+```
+
+(Trecho resumido do bloco `FASTBOOT`.)
+
+**Erro do script:** o "versao 00.00" vinha do primeiro bloco `$FIP` do arquivo. O bloco em `0x3f5e0` dá **59.49** no original e **59.A1** no modificado (conferido nos arquivos do repositório do sigo, com os mesmos MD5). O script foi corrigido.
+
+**O que isso mostra:**
+
+- O `fastboot` modificado não é o da firmware atual com uma alteração pequena. Ele vem de um build **mais antigo** (2.21.40.30, de 08/12/2014), com outro kernel.
+- Entre os arquivos diferentes estão o `droidboot`, o `adbd`, a `sepolicy` e os módulos do kernel (Wi-Fi, câmera, vídeo).
+- A comparação não mostra se esse `fastboot` funciona neste aparelho.
+
+## 8. Bateria
+
+```bash
+adb shell dumpsys battery
+```
+
+```text
+level: 100
+status: 5        (cheia)
+health: 2        (boa)
+voltage: 4334    (mV)
+temperature: 327 (32,7 °C)
+```
+
+A "saúde boa" é o que o Android informa. Não mede a capacidade que resta.
+
+## 9. Pendente
+
+Decidir se será feita a primeira gravação (o `fastboot` modificado). Nada foi aprovado.

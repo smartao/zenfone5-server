@@ -16,7 +16,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 1. Conferir o aparelho e a conexão USB | Concluída |
 | Firmware de restauração | Encontrada e autenticada; restauração não testada |
 | 2, fase 1: preparar e conferir arquivos no PC | Concluída |
-| 2, comparação dos arquivos de desbloqueio e leitura da bateria | Pedidas, aguardando a saída |
+| 2, comparação dos arquivos de desbloqueio e leitura da bateria | Concluídas |
 | 2, gravações no celular (desbloqueio, TWRP, ROM) | **Bloqueadas, não executadas** |
 | 3. Termux, SSH e serviços | Não iniciada |
 

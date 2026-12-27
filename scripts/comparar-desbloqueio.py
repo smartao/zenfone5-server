@@ -34,9 +34,9 @@ def arquivos(c):
 print("== IFWI")
 for p in ("volta/ifwi_ctp_a500cg.bin", "desbloqueio/ifwi_ctp_a500cg.bin"):
     d = ler(p)
-    i = d.find(b"$FIP")
-    v = "%02X.%02X" % (d[i + 0x29], d[i + 0x28]) if i >= 0 else "nao achada"
-    print(p, len(d), "bytes, versao", v, "posicao", hex(i))
+    i = 0x3F5E0  # o primeiro bloco $FIP do arquivo dá 00.00; a versão fica neste
+    v = "%02X.%02X" % (d[i + 0x29], d[i + 0x28]) if d[i:i + 4] == b"$FIP" else "nao achada"
+    print(p, len(d), "bytes, versao", v)
 
 print("== FASTBOOT")
 res = []
