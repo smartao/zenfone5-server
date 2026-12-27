@@ -1,7 +1,7 @@
 # Plano da Etapa 2: desbloqueio, TWRP e ROM
 
 > [!CAUTION]
-> **Não executado e não testado.** Só a fase 1 foi feita. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
+> **Em andamento.** Feitas a fase 1 e a primeira gravação da fase 2 (`fastboot` modificado). O restante não foi executado nem testado. Cada gravação depende de uma confirmação própria, depois de entender o risco e a volta.
 
 | Fase | O que muda no celular | Risco | Como voltar | Só avança se |
 |---|---|---|---|---|
@@ -23,10 +23,12 @@ Condições: bateria acima de 80%, o cabo que funciona ligado direto ao PC, e o 
 | 2 | `dnx` da ASUS | Regrava a mesma peça de inicialização | Interrupção pode impedir o celular de ligar | Regravar, se o fastboot abrir |
 | 3 | `ifwi` desbloqueado | Troca o estado de bloqueio | **O maior risco**: pode inutilizar o aparelho | Regravar o da ASUS se o fastboot abrir. Se não abrir, não há volta confirmada |
 
+Para desfazer o desbloqueio: gravar `fastboot`, `dnx` e `ifwi` da ASUS **sem reiniciar entre eles**, porque há relato de que o fastboot mais novo não grava o `ifwi` modificado (não testado).
+
 Sequência de referência, da primeira metade do [método do sigo](https://github.com/sigo/asus-zenfone-5-root):
 
 ```bash
-# NÃO EXECUTAR sem decidir antes, uma gravação por vez
+# As duas primeiras linhas já foram executadas. NÃO EXECUTAR o resto sem decidir antes
 sudo fastboot flash fastboot desbloqueio/fastboot.img
 sudo fastboot reboot-bootloader
 # parada: o fastboot abriu de novo?

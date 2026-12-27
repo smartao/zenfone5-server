@@ -1,6 +1,6 @@
-# Etapa 2: preparação (27/12/2026)
+# Etapa 2: preparação e primeira gravação (27/12/2026)
 
-**Resultado até aqui: firmware de restauração autenticada e arquivos conferidos no PC. Nada foi gravado no celular.**
+**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot` modificado gravado. `dnx` e `ifwi` não foram gravados.** As seções 1 a 8 foram feitas sem gravar nada.
 
 ## 1. A ROM aceita o bootloader do 4.4?
 
@@ -120,6 +120,37 @@ temperature: 327 (32,7 °C)
 
 A "saúde boa" é o que o Android informa. Não mede a capacidade que resta.
 
-## 9. Pendente
+## 9. Primeira gravação: `fastboot` modificado
 
-Decidir se será feita a primeira gravação (o `fastboot` modificado). Nada foi aprovado.
+Decisão confirmada antes de executar, só para esta peça. Primeiro os arquivos foram conferidos de novo (todos com `SUCESSO`) e o celular foi para o fastboot:
+
+```bash
+cd ~/zenfone-etapa2 && md5sum -c MD5SUMS && adb reboot bootloader
+sudo fastboot devices
+sudo fastboot flash fastboot desbloqueio/fastboot.img && sudo fastboot reboot-bootloader
+```
+
+```text
+Warning: skip copying fastboot image avb footer (fastboot partition size: 0, fastboot image size: 13804544).
+Sending 'fastboot' (13481 KB)                      OKAY [  1.690s]
+Writing 'fastboot'                                 (bootloader) secure device
+(bootloader) signed image
+OKAY [  2.292s]
+Finished. Total time: 5.879s
+Rebooting into bootloader                          OKAY [  0.331s]
+```
+
+Como "OKAY" não prova que gravou, a conferência foi a tela depois do reinício:
+
+| Campo | Antes | Depois |
+|---|---|---|
+| IFWI | 59.49 | 59.49 |
+| Droidboot | 2.1, Nov 20 2015 18:03:55 | 2.1, **Dec 8 2014 16:02:41** |
+
+O fastboot continua respondendo. A data nova confirma que o `fastboot` modificado está em uso.
+
+**Volta, se for preciso** (não testada): `sudo fastboot flash fastboot volta/fastboot.img`.
+
+## 10. Pendente
+
+Decidir sobre `dnx` e `ifwi`. O `ifwi` é a gravação de maior risco.
