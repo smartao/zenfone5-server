@@ -1,6 +1,6 @@
-# Etapa 2: preparação e primeira gravação (27/12/2026)
+# Etapa 2: preparação e desbloqueio (27/12/2026)
 
-**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot` modificado gravado. `dnx` e `ifwi` não foram gravados.** As seções 1 a 8 foram feitas sem gravar nada.
+**Resultado até aqui: firmware autenticada, arquivos conferidos e `fastboot`, `dnx` e `ifwi` gravados. Boot do Android ainda não testado.** As seções 1 a 8 foram feitas sem gravar nada.
 
 ## 1. A ROM aceita o bootloader do 4.4?
 
@@ -151,6 +151,39 @@ O fastboot continua respondendo. A data nova confirma que o `fastboot` modificad
 
 **Volta, se for preciso** (não testada): `sudo fastboot flash fastboot volta/fastboot.img`.
 
-## 10. Pendente
+## 10. Segunda e terceira gravações: `dnx` e `ifwi`
 
-Decidir sobre `dnx` e `ifwi`. O `ifwi` é a gravação de maior risco.
+Decisão confirmada antes de executar. O `dnx` é o original da ASUS; o `ifwi` é o modificado.
+
+```bash
+sudo fastboot flash dnx volta/dnx_fwr_ctp_a500cg.bin && sudo fastboot flash ifwi desbloqueio/ifwi_ctp_a500cg.bin && sudo fastboot reboot-bootloader
+sudo fastboot devices
+```
+
+```text
+Sending 'dnx' (96 KB)                              OKAY [  0.501s]
+Writing 'dnx'                                      OKAY [  0.655s]
+Sending 'ifwi' (1983 KB)                           OKAY [  0.671s]
+Writing 'ifwi'                                     OKAY [  0.862s]
+Rebooting into bootloader                          OKAY [  0.333s]
+<SERIAL>	 FASTBOOT Interface
+```
+
+Os avisos `skip copying ... avb footer` apareceram nas duas gravações, como na do `fastboot`.
+
+Conferência na tela depois do reinício:
+
+| Campo | Antes | Depois |
+|---|---|---|
+| IFWI | 59.49 | **59.A1** |
+| Droidboot | 2.1, Dec 8 2014 16:02:41 | igual |
+
+O fastboot continua respondendo.
+
+## 11. Pendente
+
+- Iniciar o Android e usar por um dia, observando travamentos.
+- Comprovar que o bootloader aceita um recovery não assinado. A versão 59.A1 sozinha não prova isso.
+- TWRP e ROM: não gravados.
+
+**Volta, se for preciso** (não testada): gravar `fastboot`, `dnx` e `ifwi` da pasta `volta/`, sem reiniciar entre eles.

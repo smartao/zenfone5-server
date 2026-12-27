@@ -18,10 +18,11 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, fase 1: preparar e conferir arquivos no PC | Concluída |
 | 2, comparação dos arquivos de desbloqueio e leitura da bateria | Concluídas |
 | 2, primeira gravação: `fastboot` modificado | Feita; o fastboot voltou a abrir |
-| 2, `dnx` e `ifwi` (desbloqueio), TWRP e ROM | **Não executados** |
+| 2, `dnx` (da ASUS) e `ifwi` (modificado) | Feitas; IFWI 59.A1. Boot do Android ainda não testado |
+| 2, TWRP e ROM | **Não executados** |
 | 3. Termux, SSH e serviços | Não iniciada |
 
-**Só o `fastboot` foi trocado. O bootloader ainda não foi desbloqueado.**
+**As três gravações do desbloqueio foram feitas. Falta comprovar que o Android inicia e que o bootloader aceita um recovery não assinado.**
 
 ## Aparelho
 
@@ -30,7 +31,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Modelo | ASUS_T00J (ZenFone 5, A501CG) | `adb` |
 | Android / firmware | 4.4.2, WW 2.22.40.54, build 20151120_16 | `adb` |
 | Droidboot (fastboot) | Original: 2.1 de 20/11/2015. Atual, após a gravação: 2.1 de 08/12/2014 | Foto da tela |
-| IFWI | 59.49 | `adb` e foto |
+| IFWI | Original: 59.49. Atual: 59.A1 | `adb` e foto |
 | CPU | Intel Atom Z2560, x86 de 32 bits, 2 núcleos / 4 threads | `adb` |
 | RAM | 2 GB (2032032 kB) | `adb` |
 | `/system` e `/data` | 1,2 GB e 4,9 GB | `adb` |
