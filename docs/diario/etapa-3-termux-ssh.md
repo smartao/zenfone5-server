@@ -1,6 +1,6 @@
 # Etapa 3: Termux e SSH (28/12/2026)
 
-**Resultado: SSH pelo Wi-Fi entrando só com chave. O início automático ainda está em teste.**
+**Resultado: SSH pelo Wi-Fi entrando só com chave. O `sshd` sobe sozinho quando o celular liga.**
 
 ## Termux e OpenSSH
 
@@ -41,9 +41,28 @@ O primeiro entrou e respondeu o nome do usuário e o `uptime` (9h04 ligado). O s
 
 O `HostKeyAlias` faz o PC reconhecer o celular pela mesma identidade aceita no teste pelo cabo.
 
+## Início automático
+
+O Termux:Boot 0.8.1 (F-Droid) executa o script `~/.termux/boot/iniciar-ssh`, que roda `termux-wake-lock` e `sshd`.
+
+**Problema:** na primeira tentativa, o SSH respondeu `Connection refused`. O Termux:Boot é um aplicativo separado do Termux e não estava instalado.
+
+**Depois de instalar**, ainda foi preciso abrir o Termux:Boot uma vez. Para conferir:
+
+```bash
+adb shell dumpsys package com.termux.boot | grep stopped
+```
+
+Antes de abrir, mostrava `stopped=true`; depois, `stopped=false`.
+
+**Confirmado em 28/12:** com 1 minuto ligado e sem abrir o Termux, o SSH pelo Wi-Fi já respondia.
+
+```text
+ 18:29:43 up 1 min,  0 users,  load average: 4.85, 1.36, 0.46
+```
+
 ## Pendente
 
-- Início automático do `sshd` com o Termux:Boot (em teste).
 - Definir os serviços que vão rodar.
 
 A regra continua: usar só na rede de casa, sem abrir portas no roteador.
