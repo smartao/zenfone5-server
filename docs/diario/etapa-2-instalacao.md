@@ -47,4 +47,4 @@ O primeiro reinício entrou em loop: ver [loop depois do primeiro reinício](eta
 ## Pendente
 
 - Continuar observando travamentos no uso ([teste de repouso](etapa-2-loop.md#teste-de-repouso)).
-- Configurar o SSH no Termux.
+- SSH no Termux: ver [Etapa 3](etapa-3-termux-ssh.md).

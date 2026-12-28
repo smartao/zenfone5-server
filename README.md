@@ -23,7 +23,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, ROM | LineageOS 18.1 (18/12) instalada e iniciando |
 | Loop depois do primeiro reinício | Corrigido; dois boots sem loop |
 | Estabilidade em repouso | Passou em um teste de 6h49; não descarta travamentos raros |
-| 3. Termux, SSH e serviços | Termux instalado; SSH e serviços não configurados |
+| 3. Termux, SSH e serviços | SSH pelo Wi-Fi só com chave; início automático em teste; serviços não definidos |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
@@ -48,6 +48,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 2, preparação](docs/diario/etapa-2-preparacao.md): pesquisa, firmware e arquivos
 - [Diário: Etapa 2, instalação](docs/diario/etapa-2-instalacao.md): wipe, ROM e conferências
 - [Diário: Etapa 2, loop no reinício](docs/diario/etapa-2-loop.md): causa provável e correção
+- [Diário: Etapa 3, Termux e SSH](docs/diario/etapa-3-termux-ssh.md): acesso por chave
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)
