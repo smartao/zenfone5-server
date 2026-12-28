@@ -1,6 +1,6 @@
 # Etapa 2: instalação da LineageOS 18.1 (27/12/2026)
 
-**Resultado: LineageOS 18.1 instalada e iniciando. A estabilidade em repouso ainda não foi testada.**
+**Resultado: LineageOS 18.1 instalada e iniciando. O teste de repouso foi feito no dia seguinte.**
 
 ## Antes de apagar
 
@@ -46,5 +46,5 @@ O primeiro reinício entrou em loop: ver [loop depois do primeiro reinício](eta
 
 ## Pendente
 
-- Deixar em repouso com a tela apagada e observar travamentos.
+- Continuar observando travamentos no uso ([teste de repouso](etapa-2-loop.md#teste-de-repouso)).
 - Configurar o SSH no Termux.

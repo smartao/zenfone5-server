@@ -1,6 +1,6 @@
 # Etapa 2: loop depois do primeiro reinício (28/12/2026)
 
-**Resultado: corrigido. Dois boots seguidos sem loop, apps mantidos e rede funcionando. O teste de repouso continua pendente.**
+**Resultado: corrigido. Dois boots seguidos sem loop, apps mantidos e rede funcionando. O teste de repouso foi feito depois, no mesmo dia (abaixo).**
 
 ## Sintoma
 
@@ -58,3 +58,23 @@ adb shell 'ping -c 3 github.com'
 ```
 
 O número do processo do `system_server` ficou o mesmo depois de 60 segundos nos dois boots (409 e 408), ou seja, ele não reiniciou. O F-Droid e o Termux continuam instalados, e o `ping` não perdeu pacotes.
+
+## Teste de repouso
+
+Em 28/12/2026, depois da correção, com o plano de deixar o aparelho parado, de tela apagada e fora da tomada. Saídas do início e do fim:
+
+```bash
+adb shell 'date; uptime; dumpsys battery | grep -E "level|temperature|health"; getprop persist.vendor.recovery_update'
+```
+
+| | Início | Fim |
+|---|---|---|
+| Hora (UTC-3) | 09:13:19 | 15:59:49 |
+| Ligado há | 3 min | 6h49 |
+| Bateria | 75% | 63% |
+| Temperatura | 34,7 °C | 29,7 °C |
+| Saúde informada | 2 (boa) | 2 (boa) |
+
+**Resultado: passou.** O aparelho ficou 6h49 ligado sem reiniciar e gastou 12 pontos de bateria.
+
+**Ressalva:** um teste de um dia, de menos de 7 horas, não descarta travamentos raros. Ele também não mede o comportamento com carga de trabalho nem ligado na tomada.

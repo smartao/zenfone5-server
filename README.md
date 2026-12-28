@@ -22,7 +22,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, TWRP 3.0.M5 | Gravado e abriu; backup das partições pequenas conferido |
 | 2, ROM | LineageOS 18.1 (18/12) instalada e iniciando |
 | Loop depois do primeiro reinício | Corrigido; dois boots sem loop |
-| Estabilidade em repouso | **Não testada** |
+| Estabilidade em repouso | Passou em um teste de 6h49; não descarta travamentos raros |
 | 3. Termux, SSH e serviços | Termux instalado; SSH e serviços não configurados |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**

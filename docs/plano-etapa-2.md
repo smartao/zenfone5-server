@@ -1,7 +1,7 @@
 # Plano da Etapa 2: desbloqueio, TWRP e ROM
 
 > [!CAUTION]
-> **Executado em 27/12/2026**, até a instalação da ROM. A fase 3 (observar um dia) foi dispensada, e o teste de estabilidade continua pendente. O texto abaixo é o plano; o que aconteceu está no [diário](diario/etapa-2-instalacao.md). Cada gravação dependeu de uma confirmação própria.
+> **Executado em 27/12/2026**, até a instalação da ROM. A fase 3 (observar um dia) foi dispensada, e o teste de repouso, feito depois com a ROM, durou 6h49 sem reiniciar. O texto abaixo é o plano; o que aconteceu está no [diário](diario/etapa-2-instalacao.md). Cada gravação dependeu de uma confirmação própria.
 
 | Fase | O que muda no celular | Risco | Como voltar | Só avança se |
 |---|---|---|---|---|
