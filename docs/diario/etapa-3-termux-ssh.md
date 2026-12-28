@@ -1,6 +1,6 @@
 # Etapa 3: Termux e SSH (28/12/2026)
 
-**Resultado: SSH pelo Wi-Fi entrando só com chave. O `sshd` sobe sozinho quando o celular liga.**
+**Resultado: SSH pelo Wi-Fi entrando só com chave. O `sshd` sobe sozinho quando o celular liga. Etapa concluída.**
 
 ## Termux e OpenSSH
 
@@ -61,8 +61,22 @@ Antes de abrir, mostrava `stopped=true`; depois, `stopped=false`.
  18:29:43 up 1 min,  0 users,  load average: 4.85, 1.36, 0.46
 ```
 
+## IP fixo e atalho no PC
+
+O IP do celular foi reservado no roteador, **sem abrir portas**. Depois de mais um reinício, o SSH voltou sozinho.
+
+No PC, um alias no `~/.zshrc` encurta o comando:
+
+```bash
+alias sshzenfone="ssh -i ~/.ssh/zenfone5 -o IdentitiesOnly=yes -o HostKeyAlias='[127.0.0.1]:8022' -p 8022 <USUARIO>@<IP_DO_CELULAR>"
+```
+
+```bash
+sshzenfone 'whoami; uptime'
+```
+
 ## Pendente
 
-- Definir os serviços que vão rodar.
+- Escolher o primeiro serviço.
 
 A regra continua: usar só na rede de casa, sem abrir portas no roteador.
