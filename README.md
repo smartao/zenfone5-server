@@ -9,7 +9,7 @@ Registro da tentativa de transformar um ASUS ZenFone 5 de 2014 (ASUS_T00J / A501
 
 Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Usos pretendidos, ainda não decididos: SSH, scripts Python, cron e um bot do Telegram que avise quando um site cair.
 
-## Situação em 27/12/2026
+## Situação em 28/12/2026
 
 | Etapa | Situação |
 |---|---|
@@ -21,10 +21,11 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 2, `dnx` (da ASUS) e `ifwi` (modificado) | Feitas; IFWI 59.A1. Android de fábrica iniciou; teste de um dia dispensado |
 | 2, TWRP 3.0.M5 | Gravado e abriu; backup das partições pequenas conferido |
 | 2, ROM | LineageOS 18.1 (18/12) instalada e iniciando |
+| Loop depois do primeiro reinício | Corrigido; dois boots sem loop |
 | Estabilidade em repouso | **Não testada** |
-| 3. Termux, SSH e serviços | Não iniciada |
+| 3. Termux, SSH e serviços | Termux instalado; SSH e serviços não configurados |
 
-**O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados.**
+**O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
 ## Aparelho
 
@@ -46,6 +47,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 1](docs/diario/etapa-1.md): conexão, cabos e dados do aparelho
 - [Diário: Etapa 2, preparação](docs/diario/etapa-2-preparacao.md): pesquisa, firmware e arquivos
 - [Diário: Etapa 2, instalação](docs/diario/etapa-2-instalacao.md): wipe, ROM e conferências
+- [Diário: Etapa 2, loop no reinício](docs/diario/etapa-2-loop.md): causa provável e correção
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)

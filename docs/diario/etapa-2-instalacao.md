@@ -40,7 +40,11 @@ Filesystem            Size  Used Avail Use% Mounted on
  15:13:15 up 10 min,  0 users,  load average: 2.82, 2.47, 1.49
 ```
 
+## Continuação
+
+O primeiro reinício entrou em loop: ver [loop depois do primeiro reinício](etapa-2-loop.md).
+
 ## Pendente
 
 - Deixar em repouso com a tela apagada e observar travamentos.
-- Instalar o Termux e configurar o SSH.
+- Configurar o SSH no Termux.

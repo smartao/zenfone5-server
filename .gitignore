@@ -19,3 +19,9 @@ partitions.txt
 *.key
 id_rsa*
 id_ed25519*
+
+# Dados do aparelho e logs
+locksettings*
+*.db
+*.db-*
+*.log
