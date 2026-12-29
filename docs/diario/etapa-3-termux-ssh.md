@@ -75,8 +75,8 @@ alias sshzenfone="ssh -i ~/.ssh/zenfone5 -o IdentitiesOnly=yes -o HostKeyAlias='
 sshzenfone 'whoami; uptime'
 ```
 
-## Pendente
+## Continuação
 
-- Escolher o primeiro serviço.
+O primeiro serviço é o [monitor de saúde](etapa-4-monitor.md).
 
 A regra continua: usar só na rede de casa, sem abrir portas no roteador.

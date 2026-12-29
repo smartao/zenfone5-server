@@ -1,6 +1,6 @@
 # Scripts
 
-Nenhum deles grava no celular. Precisam de Python 3, `openssl`, `unzip` e `wget`, no Linux Mint.
+Nenhum deles grava em partições do celular. Os de preparação rodam no Linux Mint e precisam de Python 3, `openssl`, `unzip` e `wget`.
 
 | Script | O que faz |
 |---|---|
@@ -9,6 +9,7 @@ Nenhum deles grava no celular. Precisam de Python 3, `openssl`, `unzip` e `wget`
 | `preparar-arquivos.sh` | Baixa os arquivos de desbloqueio e o TWRP, extrai os originais e confere os MD5 |
 | `backup-twrp.sh` | Com o celular no TWRP, copia as partições pequenas e confere os MD5 |
 | `comparar-desbloqueio.py [PASTA]` | Compara os arquivos modificados com os da ASUS |
+| `monitor.sh [uma-vez]` | Roda no Termux e grava bateria, temperatura, memória e espaço em `~/monitor` |
 
 `preparar-arquivos.sh` espera o zip 2.22.40.540 em `~/Downloads` e grava em `~/zenfone-etapa2`. Para outros caminhos:
 
