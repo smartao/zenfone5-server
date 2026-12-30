@@ -17,6 +17,7 @@ import ctypes
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -30,6 +31,8 @@ PASTA = os.path.expanduser("~/monitor")
 SAUDE = os.path.join(PASTA, "saude.csv")
 HOSTS = os.path.join(PASTA, "hosts.txt")
 EVENTOS = os.path.join(PASTA, "hosts-eventos.csv")
+LATENCIA = os.path.join(PASTA, "latencia.csv")
+FATIA_LATENCIA = 300  # cada ponto do grafico e a media de 5 min
 NUVEM_URL = os.path.join(PASTA, "nuvem-url")
 NUVEM_CHAVE = os.path.join(PASTA, "chave-nuvem")
 INTERVALO_NUVEM = 60  # segundos entre envios para a nuvem
@@ -59,6 +62,8 @@ trava = threading.Lock()
 estado = {}          # (nome, tipo, alvo) -> dados do host
 cpu_anterior = None
 erro_hosts = []
+amostras = {}        # nome -> pings da fatia atual, em ms
+fatia_atual = None
 
 
 def agora():
@@ -99,6 +104,10 @@ def verificar(tipo, alvo):
                                capture_output=True, timeout=ESPERA)
             if r.returncode != 0:
                 return False, "sem resposta"
+            # O tempo do proprio ping: sem a demora de abrir o programa.
+            medido = re.search(rb"time[=<]([0-9.]+) ?ms", r.stdout)
+            if medido:
+                return True, "%d ms" % round(float(medido.group(1)))
         else:
             pedido = urllib.request.Request(alvo, headers={"User-Agent": AGENTE})
             with urllib.request.urlopen(pedido, timeout=ESPERA) as resposta:
@@ -142,6 +151,11 @@ def registrar(chave, ok, detalhe, quando):
     h["verificado"] = time.monotonic()
     h["verificado_em"] = time.time()
     h["historico"].append(ok)
+    if ok and chave[1] == "ping":
+        try:
+            amostras.setdefault(nome, []).append(int(detalhe.split()[0]))
+        except (ValueError, IndexError):
+            pass
     if ok:
         h["falhas"] = 0
         if h["fora"]:
@@ -154,6 +168,33 @@ def registrar(chave, ok, detalhe, quando):
     if not h["fora"] and h["falhas"] >= FALHAS_PARA_CAIR:
         h["fora"], h["desde"] = True, h["primeira_falha"]
         gravar_evento(nome, "caiu", h["desde"])
+
+
+def gravar_latencia(quando):
+    """Na virada de cada fatia, grava a media de cada host e limita o arquivo."""
+    global fatia_atual
+    fatia = int(time.time() // FATIA_LATENCIA)
+    if fatia_atual is not None and fatia != fatia_atual and amostras:
+        with open(LATENCIA, "a", newline="", encoding="utf-8") as arq:
+            escritor = csv.writer(arq)
+            for nome, ms in amostras.items():
+                escritor.writerow([quando, nome, round(sum(ms) / len(ms))])
+        amostras.clear()
+        if os.path.getsize(LATENCIA) > 200000:
+            with open(LATENCIA, encoding="utf-8") as arq:
+                ultimas = deque(arq, maxlen=2000)
+            with open(LATENCIA + ".novo", "w", encoding="utf-8") as arq:
+                arq.writelines(ultimas)
+            os.replace(LATENCIA + ".novo", LATENCIA)
+    fatia_atual = fatia
+
+
+def ler_latencia():
+    try:
+        with open(LATENCIA, newline="", encoding="utf-8") as arq:
+            return [l for l in csv.reader(deque(arq, maxlen=3000)) if len(l) == 3]
+    except FileNotFoundError:
+        return []
 
 
 def na_hora(chave):
@@ -185,6 +226,7 @@ def rodada():
         for h in vez:
             ok, detalhe = resultados.get(h, (False, "tempo esgotado"))
             registrar(h, ok, detalhe, quando)
+        gravar_latencia(quando)
 
 
 def vigiar():
@@ -335,9 +377,10 @@ polyline{fill:none;stroke:#1a73e8;stroke-width:1.5;vector-effect:non-scaling-str
 .h{display:flex;gap:1px;align-items:flex-end;height:14px;margin:4px 0 2px}
 .h i{flex:1;max-width:3px;height:7px;background:#34a853}.h i.f{height:14px;background:#d93025}
 @media(min-width:900px){body{max-width:960px}main{display:grid;column-gap:40px;
-grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;
-grid-template-areas:"hosts saude" "quedas saude"}
-#hosts{grid-area:hosts}#saude{grid-area:saude}#quedas{grid-area:quedas}}
+grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;
+grid-template-areas:"hosts saude" "latencia saude" "quedas saude"}
+#hosts{grid-area:hosts}#latencia{grid-area:latencia}#saude{grid-area:saude}
+#quedas{grid-area:quedas}}
 @media(prefers-color-scheme:dark){body{color:#eee;background:#161616}
 .item{border-color:#333}.ok{color:#81c995}.alerta{color:#fdd663}.fora{color:#f28b82}
 small{color:#aaa}}"""
@@ -551,6 +594,29 @@ def bloco_saude(avisos):
     return "".join(p)
 
 
+def bloco_latencia():
+    """Um grafico por host de ping, todos na mesma escala para comparar."""
+    with trava:
+        atuais = [(nome, h["detalhe"] if h["historico"][-1] else "sem resposta")
+                  for (nome, tipo, _), h in estado.items() if tipo == "ping"]
+    if not atuais:
+        return ""
+    series = {nome: [] for nome, _ in atuais}
+    maior = 0
+    for data, nome, ms in ler_latencia():
+        idade = segundos_desde(data)
+        if nome in series and ms.isdigit() and idade is not None and idade <= 86400:
+            series[nome].append({"data": data, "ms": ms})
+            maior = max(maior, int(ms))
+    teto = next((t for t in (100, 200, 500, 1000, 2000) if maior <= t), 5000)
+    p = ["<h2>Latência</h2>"]
+    for nome, atual in atuais:
+        p.append(grafico(series[nome], "ms", html.escape(nome), html.escape(atual),
+                         0, teto, "ms"))
+    p.append("<small>Ping, média a cada 5 min.</small>")
+    return "".join(p)
+
+
 def bloco_quedas():
     """Cada queda numa linha, com a duracao quando o host ja voltou."""
     abertas, quedas = {}, []
@@ -589,6 +655,7 @@ def pagina():
         '<style>%s</style>' % (INTERVALO, titulo, ESTILO),
         par("<h1>ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
         '<main><section id="hosts"><h2>Hosts</h2>', hosts,
+        '</section><section id="latencia">', bloco_latencia(),
         '</section><section id="saude">', saude,
         '</section><section id="quedas">', bloco_quedas(),
         "</section></main></html>",
