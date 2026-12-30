@@ -17,6 +17,16 @@ Não há avisos: ele só registra.
 > [!WARNING]
 > A página **não tem senha**. Usar só na rede de casa e não abrir a porta no roteador.
 
+## Visual
+
+Refeito e aprovado no celular em 30/12:
+
+- resumo no topo e amarelo para o que pede atenção;
+- mensagens de falha em português;
+- gráficos das últimas 24 h em escala fixa;
+- quedas com a duração;
+- duas colunas no computador.
+
 ## Instalação
 
 1. Instalar o Python no Termux (3.14.11 aqui: 43 pacotes, 667 MB, sem atualizar os que já existiam).
