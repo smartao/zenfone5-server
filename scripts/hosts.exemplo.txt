@@ -1,0 +1,5 @@
+# Copie para ~/monitor/hosts.txt no celular. Uma linha por host:
+# nome | ping ou http | endereco
+# As mudancas valem na verificacao seguinte, sem reiniciar o painel.
+Internet | ping | 1.1.1.1
+Site exemplo | http | https://example.com
