@@ -3,6 +3,11 @@
 
 Uso: painel.py           serve a pagina e verifica os hosts
      painel.py testar    faz uma verificacao de cada coisa e sai
+     painel.py enviar    verifica os hosts, envia um resumo para a nuvem e sai
+
+Envio para a nuvem (opcional): so acontece se existirem os arquivos
+~/monitor/nuvem-url e ~/monitor/chave-nuvem. Vao os nomes dos hosts e a
+situacao de cada um, nunca os enderecos.
 
 So para a rede de casa: a pagina nao tem senha. Nao abra a porta no roteador.
 Usa apenas a biblioteca padrao do Python.
@@ -10,6 +15,7 @@ Usa apenas a biblioteca padrao do Python.
 import csv
 import ctypes
 import html
+import json
 import os
 import subprocess
 import sys
@@ -24,6 +30,9 @@ PASTA = os.path.expanduser("~/monitor")
 SAUDE = os.path.join(PASTA, "saude.csv")
 HOSTS = os.path.join(PASTA, "hosts.txt")
 EVENTOS = os.path.join(PASTA, "hosts-eventos.csv")
+NUVEM_URL = os.path.join(PASTA, "nuvem-url")
+NUVEM_CHAVE = os.path.join(PASTA, "chave-nuvem")
+INTERVALO_NUVEM = 60  # segundos entre envios para a nuvem
 
 PORTA = 8080
 INTERVALO = 10       # segundos entre verificacoes por ping
@@ -186,6 +195,68 @@ def vigiar():
         except Exception as e:  # o monitor nao pode parar por um erro
             print(agora(), "erro na verificacao:", e, flush=True)
         time.sleep(max(5, INTERVALO - (time.monotonic() - inicio)))
+
+
+def ler_texto(caminho):
+    try:
+        with open(caminho, encoding="utf-8") as arq:
+            return arq.read().strip()
+    except OSError:
+        return ""
+
+
+def resumo_nuvem():
+    """O que vai para a nuvem: sem enderecos e sem detalhes de rede."""
+    with trava:
+        hosts = []
+        for (nome, _, _), h in estado.items():
+            item = {"nome": nome, "situacao": "fora" if h["fora"] else
+                    "falhando" if h["falhas"] else "no ar"}
+            if h["fora"]:
+                item["desde"] = h["desde"]
+            hosts.append(item)
+    u = (ler_saude(1) or [{}])[0]
+    return {"hosts": hosts,
+            "celular": {c: u.get(c) for c in
+                        ("data", "bateria", "temperatura", "estado", "memoria_mb")},
+            "quedas_recentes": [dict(zip(("data", "nome", "situacao"), l))
+                                for l in ler_eventos()[-10:]]}
+
+
+def enviar():
+    """Envia o resumo. Devolve "ok", o erro, ou None se nao foi configurado."""
+    url, chave = ler_texto(NUVEM_URL), ler_texto(NUVEM_CHAVE)
+    if not url or not chave:
+        return None
+    # A chave so sai por HTTPS.
+    if not url.startswith("https://"):
+        return "o endereço em nuvem-url precisa começar com https://"
+    try:
+        pedido = urllib.request.Request(
+            url, data=json.dumps(resumo_nuvem()).encode("utf-8"),
+            headers={"User-Agent": AGENTE, "Content-Type": "application/json",
+                     "Authorization": "Bearer " + chave})
+        with urllib.request.urlopen(pedido, timeout=ESPERA):
+            return "ok"
+    except urllib.error.HTTPError as e:
+        return "HTTP %d" % e.code
+    except Exception as e:
+        tipo_erro = type(getattr(e, "reason", e)).__name__
+        return ERROS.get(tipo_erro, "erro: " + tipo_erro)
+
+
+def enviar_sempre():
+    anterior = None
+    while True:
+        time.sleep(INTERVALO_NUVEM)
+        try:
+            resultado = enviar()
+        except Exception as e:  # o envio nao pode parar por um erro
+            resultado = "erro: %s" % e
+        # So registra quando muda, para o log nao crescer sem parar.
+        if resultado != anterior and resultado is not None:
+            print(agora(), "envio para a nuvem:", resultado, flush=True)
+        anterior = resultado
 
 
 def memoria():
@@ -557,9 +628,14 @@ def main():
     if sys.argv[1:] == ["testar"]:
         testar()
         return
+    if sys.argv[1:] == ["enviar"]:
+        rodada()
+        print("envio:", enviar() or "falta nuvem-url ou chave-nuvem em ~/monitor")
+        return
     # Se a porta ja estiver em uso, sai aqui: evita duas copias.
     servidor = ThreadingHTTPServer(("0.0.0.0", PORTA), Pagina)
     threading.Thread(target=vigiar, daemon=True).start()
+    threading.Thread(target=enviar_sempre, daemon=True).start()
     print(agora(), "painel na porta", PORTA, flush=True)
     servidor.serve_forever()
 
