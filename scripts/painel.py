@@ -8,6 +8,7 @@ So para a rede de casa: a pagina nao tem senha. Nao abra a porta no roteador.
 Usa apenas a biblioteca padrao do Python.
 """
 import csv
+import ctypes
 import html
 import os
 import subprocess
@@ -161,12 +162,34 @@ def vigiar():
 
 
 def memoria():
-    """(disponivel, total) em MB, ou None."""
+    """(disponivel, total) em MB, ou None.
+
+    Usa o "free", como o monitor.sh: o kernel 3.10 nao informa MemAvailable.
+    """
     try:
-        with open("/proc/meminfo") as arq:
-            m = dict(l.split(":", 1) for l in arq)
-        return int(m["MemAvailable"].split()[0]) // 1024, int(m["MemTotal"].split()[0]) // 1024
-    except (OSError, KeyError, ValueError):
+        r = subprocess.run(["free", "-m"], capture_output=True, text=True, timeout=ESPERA)
+        for l in r.stdout.splitlines():
+            if l.startswith("Mem:"):
+                v = l.split()
+                return int(v[6]), int(v[1])
+    except (OSError, subprocess.TimeoutExpired, IndexError, ValueError):
+        pass
+    return None
+
+
+def carga():
+    """Carga media de 1 e 5 min pela chamada sysinfo, ou None.
+
+    O Python do Termux nao tem os.getloadavg.
+    """
+    try:
+        # struct sysinfo: long uptime; unsigned long loads[3]; ...
+        buf = ctypes.create_string_buffer(256)
+        if ctypes.CDLL(None).sysinfo(buf) != 0:
+            return None
+        v = (ctypes.c_ulong * 4).from_buffer(buf)
+        return v[1] / 65536, v[2] / 65536
+    except (OSError, AttributeError):
         return None
 
 
@@ -184,11 +207,11 @@ def cpu():
         return "CPU", "%.0f%%" % min(100, max(0, uso))
     except (OSError, ValueError, IndexError):
         pass
-    try:
-        um, cinco, _ = os.getloadavg()
-        return "Carga da CPU (1 / 5 min)", "%.1f / %.1f" % (um, cinco)
-    except OSError:
+    c = carga()
+    if c is None:
         return "CPU", "sem acesso"
+    return ("Carga da CPU, 1 e 5 min (%d = cheia)" % (os.cpu_count() or 1),
+            "%.1f e %.1f" % c)
 
 
 def ler_saude(linhas=288):
