@@ -40,7 +40,7 @@ INTERVALO_NUVEM = 60  # segundos entre envios para a nuvem
 PORTA = 8080
 INTERVALO = 10       # segundos entre verificacoes por ping
 INTERVALO_HTTP = 60  # segundos entre verificacoes HTTP
-FALHAS_PARA_CAIR = 3  # falhas seguidas para marcar como fora
+FALHAS_PARA_CAIR = {"ping": 5, "http": 3}  # falhas seguidas para marcar como fora
 ESPERA = 10          # tempo maximo de cada verificacao
 AGENTE = "zenfone-painel/1.0"
 
@@ -165,7 +165,7 @@ def registrar(chave, ok, detalhe, quando):
     if h["falhas"] == 0:
         h["primeira_falha"] = quando
     h["falhas"] += 1
-    if not h["fora"] and h["falhas"] >= FALHAS_PARA_CAIR:
+    if not h["fora"] and h["falhas"] >= FALHAS_PARA_CAIR[chave[1]]:
         h["fora"], h["desde"] = True, h["primeira_falha"]
         gravar_evento(nome, "caiu", h["desde"])
 
