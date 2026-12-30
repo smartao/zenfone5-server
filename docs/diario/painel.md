@@ -27,6 +27,8 @@ Refeito e aprovado no celular em 30/12:
 - quedas com a duração;
 - duas colunas no computador.
 
+Depois, no mesmo dia, entrou um gráfico de latência do ping das últimas 24 h (média de 5 min, um por host, na mesma escala). O valor em ms passou a ser o tempo medido pelo próprio `ping`.
+
 ## Estado de casa no Claude Duet (opcional)
 
 Concluído em 30/12. A cada 60 s, o painel envia por HTTPS um resumo para um Worker da Cloudflare, que guarda em um banco D1. O Claude Duet consulta o D1 pelo conector da Cloudflare, que voltou a ficar **somente leitura**.
