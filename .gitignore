@@ -29,3 +29,10 @@ locksettings*
 # Cache do Python
 __pycache__/
 *.pyc
+
+# Configuração local do painel
+chave-nuvem
+nuvem-url
+hosts.txt
+hosts-eventos.csv
+saude.csv

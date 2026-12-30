@@ -27,6 +27,17 @@ Refeito e aprovado no celular em 30/12:
 - quedas com a duração;
 - duas colunas no computador.
 
+## Estado de casa no Claude Duet (opcional)
+
+Concluído em 30/12. A cada 60 s, o painel envia por HTTPS um resumo para um Worker da Cloudflare, que guarda em um banco D1. O Claude Duet consulta o D1 pelo conector da Cloudflare, que voltou a ficar **somente leitura**.
+
+- **Vai no resumo:** nomes e situação dos hosts, bateria, temperatura, memória e quedas recentes. **Não vão endereços.**
+- **Configuração no celular:** `~/monitor/nuvem-url` e `~/monitor/chave-nuvem`. A chave é secreta e nenhum dos dois vai para o repositório.
+- **Sem sinal:** mais de 3 minutos sem envio conta como "sem sinal". Pode ser internet, luz ou o celular travado.
+- **Como voltar:** apagar `nuvem-url` e reiniciar o painel.
+
+O código do Worker não está neste repositório.
+
 ## Instalação
 
 1. Instalar o Python no Termux (3.14.11 aqui: 43 pacotes, 667 MB, sem atualizar os que já existiam).

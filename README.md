@@ -27,6 +27,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 4. Monitor de saúde do próprio celular | Concluída; queda de memória em investigação |
 | `mmgr` (modem) abortando a cada 5 s | Corrigido; testado com um reinício |
 | Painel de saúde e monitor de hosts | No ar na rede de casa; voltou após um reinício |
+| Estado de casa no Claude Duet | Concluído; envia um resumo sem endereços para a Cloudflare |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 

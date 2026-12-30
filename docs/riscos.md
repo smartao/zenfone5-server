@@ -20,6 +20,7 @@
 ## Depois de instalado
 
 - O [painel](diario/painel.md) não tem senha: quem estiver na rede de casa consegue abrir. Não abrir a porta no roteador.
+- O envio opcional para a nuvem leva os nomes e a situação dos hosts para fora de casa. A chave em `~/monitor/chave-nuvem` não deve ser publicada.
 - **Não cadastrar PIN, padrão nem senha nesta ROM:** um padrão recusado na configuração inicial muito provavelmente causou um [loop no reinício](diario/etapa-2-loop.md). Sem bloqueio de tela, quem pegar o aparelho tem acesso a ele.
 - A ROM é de um desenvolvedor independente e usa kernel antigo (3.10). Usar só na rede de casa, sem contas principais e sem abrir portas no roteador.
 - A bateria tem cerca de 12 anos: local ventilado, evitar carga permanente (tomada com timer) e verificar se estufou.
