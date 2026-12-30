@@ -23,4 +23,4 @@
 - O envio opcional para a nuvem leva os nomes e a situação dos hosts para fora de casa. A chave em `~/monitor/chave-nuvem` não deve ser publicada.
 - **Não cadastrar PIN, padrão nem senha nesta ROM:** um padrão recusado na configuração inicial muito provavelmente causou um [loop no reinício](diario/etapa-2-loop.md). Sem bloqueio de tela, quem pegar o aparelho tem acesso a ele.
 - A ROM é de um desenvolvedor independente e usa kernel antigo (3.10). Usar só na rede de casa, sem contas principais e sem abrir portas no roteador.
-- A bateria tem cerca de 12 anos: local ventilado, evitar carga permanente (tomada com timer) e verificar se estufou.
+- A bateria tem cerca de 12 anos: local ventilado, e verificar se estufou. O [teto de carga](diario/limite-de-carga.md) reduz a tensão máxima, mas não elimina o risco de uma bateria antiga na tomada, e se perde ao reinstalar a ROM.

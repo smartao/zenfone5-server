@@ -1,0 +1,14 @@
+diff --git a/kernel/asus/T00F/drivers/external_drivers/drivers/power/ASUS_BATTERY/battery_smb347.c b/kernel/asus/T00F/drivers/external_drivers/drivers/power/ASUS_BATTERY/battery_smb347.c
+index b603229f..a7ca32fa 100755
+--- a/kernel/asus/T00F/drivers/external_drivers/drivers/power/ASUS_BATTERY/battery_smb347.c
++++ b/kernel/asus/T00F/drivers/external_drivers/drivers/power/ASUS_BATTERY/battery_smb347.c
+@@ -836,6 +836,9 @@ int smb347_set_voltage(bool on) {
+ 		return 1;
+ 	}
+ 
++	/* Battery-care cap for 24/7 mains use: always use the 4.11V float. */
++	on = true;
++
+ 	CHR_info("%s: *** charging voltage: %s ***\n", __func__, on ? "4.11V" : "4.32V");
+ 
+ 	mutex_lock(&smb347_dev->lock);
