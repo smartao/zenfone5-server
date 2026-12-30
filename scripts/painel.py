@@ -26,7 +26,7 @@ HOSTS = os.path.join(PASTA, "hosts.txt")
 EVENTOS = os.path.join(PASTA, "hosts-eventos.csv")
 
 PORTA = 8080
-INTERVALO = 60       # segundos entre verificacoes
+INTERVALO = 10       # segundos entre verificacoes
 FALHAS_PARA_CAIR = 3  # falhas seguidas para marcar como fora
 ESPERA = 10          # tempo maximo de cada verificacao
 AGENTE = "zenfone-painel/1.0"
@@ -278,8 +278,8 @@ def pagina():
     ]
     p = ['<!doctype html><html lang="pt-BR"><meta charset="utf-8">'
          '<meta name="viewport" content="width=device-width,initial-scale=1">'
-         '<meta http-equiv="refresh" content="60"><title>ZenFone</title>'
-         '<style>%s</style><h1>ZenFone 5</h1>' % ESTILO]
+         '<meta http-equiv="refresh" content="%d"><title>ZenFone</title>'
+         '<style>%s</style><h1>ZenFone 5</h1>' % (INTERVALO, ESTILO)]
 
     p.append("<h2>Hosts</h2>")
     with trava:
