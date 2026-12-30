@@ -10,7 +10,7 @@ Nenhum deles grava em partições do celular. Os de preparação rodam no Linux 
 | `backup-twrp.sh` | Com o celular no TWRP, copia as partições pequenas e confere os MD5 |
 | `comparar-desbloqueio.py [PASTA]` | Compara os arquivos modificados com os da ASUS |
 | `monitor.sh [uma-vez]` | Roda no Termux e grava bateria, temperatura, memória e espaço em `~/monitor` |
-| `painel.py [testar]` | Roda no Termux: página na rede de casa (porta 8080) com a saúde do celular e um monitor de hosts por ping ou HTTP 200; exemplo de lista em `hosts.exemplo.txt` |
+| `painel.py [testar]` | Roda no Termux: página na rede de casa (porta 8080) com a saúde do celular e um monitor de hosts por ping (a cada 10 s) ou HTTP 200 (a cada 60 s); exemplo de lista em `hosts.exemplo.txt` |
 
 `preparar-arquivos.sh` espera o zip 2.22.40.540 em `~/Downloads` e grava em `~/zenfone-etapa2`. Para outros caminhos:
 

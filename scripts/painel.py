@@ -26,7 +26,8 @@ HOSTS = os.path.join(PASTA, "hosts.txt")
 EVENTOS = os.path.join(PASTA, "hosts-eventos.csv")
 
 PORTA = 8080
-INTERVALO = 10       # segundos entre verificacoes
+INTERVALO = 10       # segundos entre verificacoes por ping
+INTERVALO_HTTP = 60  # segundos entre verificacoes HTTP
 FALHAS_PARA_CAIR = 3  # falhas seguidas para marcar como fora
 ESPERA = 10          # tempo maximo de cada verificacao
 AGENTE = "zenfone-painel/1.0"
@@ -114,6 +115,7 @@ def registrar(chave, ok, detalhe, quando):
             if n == nome:
                 h["fora"], h["desde"] = situacao == "caiu", data
     h["detalhe"], h["quando"] = detalhe, quando
+    h["verificado"] = time.monotonic()
     h["historico"].append(ok)
     if ok:
         h["falhas"] = 0
@@ -129,12 +131,21 @@ def registrar(chave, ok, detalhe, quando):
         gravar_evento(nome, "caiu", h["desde"])
 
 
+def na_hora(chave):
+    """O ping vai em toda rodada; o HTTP, so a cada INTERVALO_HTTP."""
+    h = estado.get(chave)
+    if chave[1] != "http" or h is None:
+        return True
+    return time.monotonic() - h["verificado"] >= INTERVALO_HTTP - INTERVALO / 2
+
+
 def rodada():
     global erro_hosts
     hosts, erros = ler_hosts()
     resultados = {}
+    vez = [h for h in hosts if na_hora(h)]
     fios = [threading.Thread(target=lambda h=h: resultados.update({h: verificar(h[1], h[2])}),
-                             daemon=True) for h in hosts]
+                             daemon=True) for h in vez]
     for f in fios:
         f.start()
     limite = time.monotonic() + ESPERA * 3
@@ -146,7 +157,7 @@ def rodada():
         for chave in list(estado):
             if chave not in hosts:
                 del estado[chave]
-        for h in hosts:
+        for h in vez:
             ok, detalhe = resultados.get(h, (False, "tempo esgotado"))
             registrar(h, ok, detalhe, quando)
 
