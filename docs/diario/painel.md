@@ -2,6 +2,30 @@
 
 **Resultado: o [painel.py](../../scripts/painel.py) abre pela rede de casa e voltou sozinho depois de um reinício (só um testado).**
 
+![Exemplo do painel com dados fictícios](../img/painel-exemplo.png)
+
+*Exemplo com **dados fictícios**, gerado pelo `painel.py` atual e visto na tela larga. No celular, os blocos ficam em uma coluna.*
+
+## Como funciona
+
+```mermaid
+flowchart TD
+    subgraph casa["Rede de casa"]
+        hosts["Hosts<br>(ping ou HTTP)"]
+        subgraph zen["ZenFone 5"]
+            monitor["monitor.sh"] -->|"saude.csv"| painel["painel.py"]
+        end
+        painel -->|"verifica"| hosts
+        navegador["Navegador"] -->|"porta 8080"| painel
+    end
+    subgraph cf["Cloudflare"]
+        worker["Worker"] -->|"grava"| d1[("Banco D1")]
+    end
+    painel -->|"resumo por HTTPS a cada 60 s"| worker
+    voce["Você"] -->|"pergunta"| duet["Claude Duet"]
+    duet -->|"consulta pelo conector,<br>somente leitura"| d1
+```
+
 ## O que ele faz
 
 Uma página na porta 8080 do celular com:
@@ -27,7 +51,7 @@ Refeito e aprovado no celular em 30/12:
 - quedas com a duração;
 - duas colunas no computador.
 
-Depois, no mesmo dia, entrou um gráfico de latência do ping das últimas 24 h (média de 5 min, um por host, na mesma escala). O valor em ms passou a ser o tempo medido pelo próprio `ping`.
+Depois, no mesmo dia, entrou um gráfico de latência do ping das últimas 24 h (um por host, na mesma escala). Os pontos eram médias de 5 min; na versão atual do código, são de 1 min. O valor em ms passou a ser o tempo medido pelo próprio `ping`.
 
 ## Estado de casa no Claude Duet (opcional)
 
