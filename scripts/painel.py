@@ -237,12 +237,12 @@ def cpu():
     c = carga()
     if c is None:
         return "CPU", "sem acesso"
-    return ("Carga da CPU, 1 e 5 min (%d = cheia)" % (os.cpu_count() or 1),
-            "%.1f e %.1f" % c)
+    return ("Carga da CPU", "%s de %d <small>(5 min: %s)</small>"
+            % (num(c[0]), os.cpu_count() or 1, num(c[1])))
 
 
-def ler_saude(linhas=288):
-    """Ultimas leituras do monitor.sh (288 = 24 h)."""
+def ler_saude(linhas=300):
+    """Ultimas leituras do monitor.sh (24 h sao 288)."""
     try:
         with open(SAUDE, encoding="utf-8") as arq:
             cabecalho = arq.readline().strip().split(",")
@@ -252,44 +252,51 @@ def ler_saude(linhas=288):
     return [dict(zip(cabecalho, l.strip().split(","))) for l in ultimas]
 
 
-def grafico(leituras, campo, titulo, unidade):
-    valores = []
-    for l in leituras:
-        try:
-            valores.append(float(l[campo]))
-        except (KeyError, ValueError):
-            pass
-    if len(valores) < 2:
-        return ""
-    menor, maior = min(valores), max(valores)
-    faixa = (maior - menor) or 1
-    pontos = " ".join("%.1f,%.1f" % (i * 300 / (len(valores) - 1), 45 - (v - menor) * 40 / faixa)
-                      for i, v in enumerate(valores))
-    return ('<figure><figcaption>%s: %g a %g %s</figcaption><svg viewBox="0 0 300 50" '
-            'preserveAspectRatio="none"><polyline points="%s"/></svg></figure>'
-            % (titulo, menor, maior, unidade, pontos))
-
-
-ESTILO = """body{font:16px system-ui,sans-serif;margin:0 auto;padding:12px;max-width:640px;
-color:#1b1b1b;background:#fafafa}h1{font-size:1.2rem}h2{font-size:1rem;margin-top:24px}
-table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #ddd;
-vertical-align:top}tr.topo td{border:0;padding-bottom:2px}
+ESTILO = """body{font:1rem system-ui,sans-serif;margin:0 auto;padding:12px;max-width:640px;
+color:#1b1b1b;background:#fafafa}h1,.resumo{font-size:1.4rem}h1{margin:0}
+h2{font-size:1rem;margin:24px 0 4px}small{font-size:.8rem;color:#666}
+.l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.l>:last-child{text-align:right}.item{padding:8px 0;border-bottom:1px solid #ddd}
 .ok{color:#137333}.alerta{color:#8a5a00}.fora{color:#b3261e;font-weight:bold}
-.resumo{font-size:1.4rem;font-weight:bold;margin:8px 0}
-small{color:#666}figure{margin:12px 0}svg{width:100%;height:50px}
+.resumo{font-weight:bold;margin:8px 0}
+svg{display:block;width:100%;height:48px;margin:4px 0;background:rgba(128,128,128,.08)}
 polyline{fill:none;stroke:#1a73e8;stroke-width:1.5;vector-effect:non-scaling-stroke}
-.h{display:flex;gap:1px;align-items:flex-end;height:14px;margin-bottom:2px}
+.h{display:flex;gap:1px;align-items:flex-end;height:14px;margin:4px 0 2px}
 .h i{flex:1;max-width:3px;height:7px;background:#34a853}.h i.f{height:14px;background:#d93025}
+@media(min-width:900px){body{max-width:960px}main{display:grid;column-gap:40px;
+grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;
+grid-template-areas:"hosts saude" "quedas saude"}
+#hosts{grid-area:hosts}#saude{grid-area:saude}#quedas{grid-area:quedas}}
 @media(prefers-color-scheme:dark){body{color:#eee;background:#161616}
-td{border-color:#333}.ok{color:#81c995}.alerta{color:#fdd663}.fora{color:#f28b82}
+.item{border-color:#333}.ok{color:#81c995}.alerta{color:#fdd663}.fora{color:#f28b82}
 small{color:#aaa}}"""
 
 ESTADOS = {"CHARGING": "carregando", "FULL": "cheia", "DISCHARGING": "descarregando",
            "NOT_CHARGING": "sem carregar", "SEM_RESPOSTA": "sem resposta"}
 
 
-def linha(*celulas):
-    return "<tr>%s</tr>" % "".join("<td>%s</td>" % c for c in celulas)
+def par(esquerda, direita):
+    return '<div class="l"><span>%s</span><span>%s</span></div>' % (esquerda, direita)
+
+
+def num(valor, casas=1):
+    """Numero com virgula decimal, sem zeros sobrando."""
+    texto = "%.*f" % (casas, valor)
+    if "." in texto:
+        texto = texto.rstrip("0").rstrip(".")
+    return texto.replace(".", ",")
+
+
+def tamanho(mb):
+    return "%s GB" % num(mb / 1024) if mb >= 1024 else "%d MB" % mb
+
+
+def data_br(data, sempre=False):
+    """"AAAA-MM-DD HH:MM:SS" vira "HH:MM" (hoje) ou "DD/MM HH:MM"."""
+    hora = data[11:16]
+    if not sempre and data[:10] == agora()[:10]:
+        return hora
+    return "%s/%s %s" % (data[8:10], data[5:7], hora)
 
 
 def duracao(segundos):
@@ -332,39 +339,46 @@ def bloco_hosts():
             avisos.append("erro em hosts.txt")
         if not estado:
             p.append("<p>Aguardando a primeira verificação, ou hosts.txt está vazio.</p>")
-        p.append("<table>")
+        itens = []
         for (nome, tipo, _), h in estado.items():
             intervalo = INTERVALO_HTTP if tipo == "http" else INTERVALO
             idade = time.time() - h["verificado_em"]
             atrasado = idade > max(3 * intervalo, 45)
             detalhe = e(h["detalhe"])
-            if h["historico"][-1] and int(h["detalhe"].split()[0]) > LENTO_MS[tipo]:
-                detalhe = marca("alerta", detalhe + " (lento)")
-                avisos.append("%s lento" % e(nome))
+            if h["historico"][-1]:
+                ms = int(h["detalhe"].split()[0])
+                if ms >= 1000:
+                    detalhe = "%s s" % num(ms / 1000)
+                if ms > LENTO_MS[tipo]:
+                    detalhe = marca("alerta", detalhe + " (lento)")
+                    avisos.append("%s lento" % e(nome))
+            ordem = 2
             if h["fora"]:
+                ordem = 0
                 ha = segundos_desde(h["desde"])
                 quanto = "há %s" % duracao(ha) if ha is not None else ""
-                hora = h["desde"][11:16]
-                if h["desde"][:10] != agora()[:10]:
-                    hora = "%s/%s %s" % (h["desde"][8:10], h["desde"][5:7], hora)
-                sit = "%s<br><small>%s (%s)</small>" % (marca("fora", "fora"), quanto, e(hora))
+                sit = marca("fora", "fora")
+                detalhe = "%s (%s) · %s" % (quanto, e(data_br(h["desde"])), detalhe)
                 caidos.append("%s, %s" % (e(nome), quanto))
             elif h["falhas"]:
+                ordem = 1
                 sit = marca("alerta", "falhando (%d)" % h["falhas"])
                 avisos.append("%s falhando" % e(nome))
                 incerto = True
             else:
                 sit = marca("ok", "no ar")
             if atrasado:
-                sit += "<br>" + marca("alerta", "sem leitura há %s" % duracao(idade))
+                ordem = min(ordem, 1)
+                sit += " · " + marca("alerta", "sem leitura há %s" % duracao(idade))
                 avisos.append("leitura atrasada de %s" % e(nome))
                 incerto = True
             barras = "".join("<i></i>" if ok else '<i class="f"></i>' for ok in h["historico"])
-            p.append('<tr class="topo"><td>%s</td><td>%s</td><td><small>%s<br>%s</small></td></tr>'
-                     % (e(nome), sit, detalhe, h["quando"][11:]))
-            p.append('<tr><td colspan="3"><div class="h">%s</div><small>últimos %s</small></td></tr>'
-                     % (barras, duracao(len(h["historico"]) * intervalo)))
-        p.append("</table>")
+            itens.append((ordem, '<div class="item">%s<div class="h">%s</div>%s</div>' % (
+                par(e(nome), sit), barras,
+                par("<small>%s · %s</small>" % (detalhe, h["quando"][11:]),
+                    "<small>últimos %s</small>" % duracao(len(h["historico"]) * intervalo)))))
+        # Os caidos primeiro; no mais, a ordem do hosts.txt.
+        p.extend(item for _, item in sorted(itens, key=lambda i: i[0]))
         total = len(estado)
     return "".join(p), total, caidos, avisos, incerto
 
@@ -392,58 +406,122 @@ def resumo(total, caidos, avisos, incerto):
     return html_topo, titulo + " · ZenFone"
 
 
-def pagina():
+def grafico(leituras, campo, titulo, atual, menor, maior, unidade):
+    """Ultimas 24 h pelo horario, em escala fixa; buraco nos dados corta a linha."""
+    pontos, trechos, anterior = [], [], None
+    for l in leituras:
+        idade = segundos_desde(l.get("data"))
+        try:
+            valor = float(l[campo])
+        except (KeyError, ValueError):
+            continue
+        if idade is None or idade > 86400:
+            continue
+        if anterior is None or anterior - idade > 900:
+            trechos.append([])
+        anterior = idade
+        x = max(0, 300 - idade * 300 / 86400)
+        y = 46 - (min(maior, max(menor, valor)) - menor) * 42 / ((maior - menor) or 1)
+        trechos[-1].append("%.1f,%.1f" % (x, y))
+        pontos.append(valor)
+    p = ['<div class="item">', par("%s <small>(escala %d a %d %s)</small>"
+                                   % (titulo, menor, maior, unidade), "<b>%s</b>" % atual)]
+    if len(pontos) < 2:
+        p.append("<small>sem dados suficientes para o gráfico</small>")
+    else:
+        p.append('<svg viewBox="0 0 300 50" preserveAspectRatio="none">%s</svg>'
+                 % "".join('<polyline points="%s"/>' % " ".join(t) for t in trechos))
+        p.append('<div class="l"><small>há 24 h</small><small>mín %s · máx %s</small>'
+                 '<small>agora</small></div>' % (num(min(pontos)), num(max(pontos))))
+    p.append("</div>")
+    return "".join(p)
+
+
+def bloco_saude(avisos):
+    """HTML da saude do celular; acrescenta os problemas em avisos."""
     e = html.escape
     leituras = ler_saude()
     u = leituras[-1] if leituras else {}
     mem = memoria()
     disco = os.statvfs(PASTA)
-    hosts, total, caidos, avisos, incerto = bloco_hosts()
 
-    temperatura = "%s &deg;C" % e(u.get("temperatura") or "?")
+    bateria = "sem leitura"
+    if u.get("bateria"):
+        bateria = "%s%% · %s" % (e(u["bateria"]),
+                                 e(ESTADOS.get(u.get("estado"), u.get("estado") or "?")))
+    temperatura = "sem leitura"
     try:
         graus = float(u["temperatura"])
+        temperatura = "%s &deg;C" % num(graus)
         if graus >= TEMP_ALTA:
             temperatura = marca("fora" if graus >= TEMP_CRITICA else "alerta", temperatura)
             avisos.append("temperatura alta")
     except (KeyError, ValueError):
         pass
-    memoria_texto = "%d de %d MB" % mem if mem else "sem acesso"
+    memoria_texto = tamanho(mem[0]) if mem else "sem acesso"
     if mem and mem[0] < MEMORIA_BAIXA:
         memoria_texto = marca("alerta", memoria_texto)
         avisos.append("pouca memória")
-    leitura = "Bateria e temperatura: leitura de %s" % e(u.get("data") or "nenhuma")
+
     idade = segundos_desde(u.get("data"))
+    lido = "lido %s" % e(data_br(u["data"])) if idade is not None else "sem leitura"
+    p = [par("<h2>Celular</h2>", "<small>%s</small>" % lido)]
     if idade is None or idade > SAUDE_ATRASADA:
         quanto = "Sem leitura há %s" % duracao(idade) if idade is not None else "Sem leitura do celular"
-        leitura += "<br>" + marca("alerta", quanto)
+        p.append("<div>%s</div>" % marca("alerta", quanto))
         avisos.append("leitura do celular atrasada")
+    p.append(grafico(leituras, "bateria", "Bateria", bateria, 0, 100, "%"))
+    p.append(grafico(leituras, "temperatura", "Temperatura", temperatura, 20, 50, "&deg;C"))
+    p.append(grafico(leituras, "memoria_mb", "Memória livre", memoria_texto,
+                     0, mem[1] if mem else 2048, "MB"))
+    for rotulo, valor in (cpu(), ("Espaço livre",
+                                  tamanho(disco.f_bavail * disco.f_frsize // 1048576))):
+        p.append('<div class="item">%s</div>' % par(rotulo, valor))
+    return "".join(p)
 
-    saude = [
-        ("Bateria", "%s%% (%s)" % (e(u.get("bateria") or "?"),
-                                   e(ESTADOS.get(u.get("estado"), u.get("estado") or "?")))),
-        ("Temperatura da bateria", temperatura),
-        ("Memória disponível", memoria_texto),
-        cpu(),
-        ("Espaço livre", "%d MB" % (disco.f_bavail * disco.f_frsize // 1048576)),
-    ]
+
+def bloco_quedas():
+    """Cada queda numa linha, com a duracao quando o host ja voltou."""
+    abertas, quedas = {}, []
+    for data, nome, situacao in ler_eventos():
+        if situacao == "caiu":
+            abertas[nome] = data
+        elif nome in abertas:
+            inicio = abertas.pop(nome)
+            try:
+                fmt = "%Y-%m-%d %H:%M:%S"
+                texto = duracao((datetime.strptime(data, fmt)
+                                 - datetime.strptime(inicio, fmt)).total_seconds())
+            except ValueError:
+                texto = "voltou"
+            quedas.append((inicio, nome, texto))
+        else:
+            quedas.append((data, nome, "voltou"))
+    quedas.extend((data, nome, marca("fora", "caiu")) for nome, data in abertas.items())
+    p = ["<h2>Quedas</h2>"]
+    for data, nome, texto in sorted(quedas, reverse=True)[:20]:
+        p.append('<div class="item">%s</div>' % par(
+            "%s &nbsp; %s" % (html.escape(data_br(data, sempre=True)), html.escape(nome)), texto))
+    if not quedas:
+        p.append("<p>Nenhuma queda registrada.</p>")
+    return "".join(p)
+
+
+def pagina():
+    hosts, total, caidos, avisos, incerto = bloco_hosts()
+    saude = bloco_saude(avisos)
     topo, titulo = resumo(total, caidos, avisos, incerto)
-    p = ['<!doctype html><html lang="pt-BR"><meta charset="utf-8">'
-         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-         '<meta http-equiv="refresh" content="%d"><title>%s</title>'
-         '<style>%s</style><h1>ZenFone 5</h1>' % (INTERVALO, titulo, ESTILO),
-         topo, "<h2>Hosts</h2>", hosts, "<h2>Saúde do celular</h2><table>"]
-    p.extend(linha(*s) for s in saude)
-    p.append("</table><small>%s</small>" % leitura)
-    p.append(grafico(leituras, "bateria", "Bateria, 24 h", "%"))
-    p.append(grafico(leituras, "temperatura", "Temperatura, 24 h", "°C"))
-    p.append(grafico(leituras, "memoria_mb", "Memória livre, 24 h", "MB"))
-
-    p.append("<h2>Quedas e voltas</h2><table>")
-    for data, nome, situacao in reversed(ler_eventos()[-20:]):
-        p.append(linha(e(data), e(nome), e(situacao)))
-    p.append("</table></html>")
-    return "".join(p).encode("utf-8")
+    return "".join([
+        '<!doctype html><html lang="pt-BR"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta http-equiv="refresh" content="%d"><title>%s</title>'
+        '<style>%s</style>' % (INTERVALO, titulo, ESTILO),
+        par("<h1>ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
+        '<main><section id="hosts"><h2>Hosts</h2>', hosts,
+        '</section><section id="saude">', saude,
+        '</section><section id="quedas">', bloco_quedas(),
+        "</section></main></html>",
+    ]).encode("utf-8")
 
 
 class Pagina(BaseHTTPRequestHandler):
