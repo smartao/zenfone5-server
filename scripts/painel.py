@@ -32,7 +32,8 @@ SAUDE = os.path.join(PASTA, "saude.csv")
 HOSTS = os.path.join(PASTA, "hosts.txt")
 EVENTOS = os.path.join(PASTA, "hosts-eventos.csv")
 LATENCIA = os.path.join(PASTA, "latencia.csv")
-FATIA_LATENCIA = 300  # cada ponto do grafico e a media de 5 min
+FATIA_LATENCIA = 60   # cada ponto do grafico e a media de 1 min
+LINHAS_LATENCIA = 10000  # guarda 24 h de ate 6 hosts de ping
 NUVEM_URL = os.path.join(PASTA, "nuvem-url")
 NUVEM_CHAVE = os.path.join(PASTA, "chave-nuvem")
 INTERVALO_NUVEM = 60  # segundos entre envios para a nuvem
@@ -180,9 +181,9 @@ def gravar_latencia(quando):
             for nome, ms in amostras.items():
                 escritor.writerow([quando, nome, round(sum(ms) / len(ms))])
         amostras.clear()
-        if os.path.getsize(LATENCIA) > 200000:
+        if os.path.getsize(LATENCIA) > 600000:
             with open(LATENCIA, encoding="utf-8") as arq:
-                ultimas = deque(arq, maxlen=2000)
+                ultimas = deque(arq, maxlen=LINHAS_LATENCIA)
             with open(LATENCIA + ".novo", "w", encoding="utf-8") as arq:
                 arq.writelines(ultimas)
             os.replace(LATENCIA + ".novo", LATENCIA)
@@ -192,7 +193,7 @@ def gravar_latencia(quando):
 def ler_latencia():
     try:
         with open(LATENCIA, newline="", encoding="utf-8") as arq:
-            return [l for l in csv.reader(deque(arq, maxlen=3000)) if len(l) == 3]
+            return [l for l in csv.reader(deque(arq, maxlen=LINHAS_LATENCIA)) if len(l) == 3]
     except FileNotFoundError:
         return []
 
@@ -427,7 +428,8 @@ def duracao(segundos):
 def segundos_desde(data):
     """Segundos desde "AAAA-MM-DD HH:MM:SS", ou None."""
     try:
-        return (datetime.now() - datetime.strptime(data, "%Y-%m-%d %H:%M:%S")).total_seconds()
+        # fromisoformat e bem mais rapido que strptime no Atom.
+        return (datetime.now() - datetime.fromisoformat(data)).total_seconds()
     except (ValueError, TypeError):
         return None
 
@@ -520,7 +522,7 @@ def resumo(total, caidos, avisos, incerto):
     return html_topo, titulo + " · ZenFone"
 
 
-def grafico(leituras, campo, titulo, atual, menor, maior, unidade):
+def grafico(leituras, campo, titulo, atual, menor, maior, unidade, buraco=900):
     """Ultimas 24 h pelo horario, em escala fixa; buraco nos dados corta a linha."""
     pontos, trechos, anterior = [], [], None
     for l in leituras:
@@ -531,7 +533,7 @@ def grafico(leituras, campo, titulo, atual, menor, maior, unidade):
             continue
         if idade is None or idade > 86400:
             continue
-        if anterior is None or anterior - idade > 900:
+        if anterior is None or anterior - idade > buraco:
             trechos.append([])
         anterior = idade
         x = max(0, 300 - idade * 300 / 86400)
@@ -612,8 +614,8 @@ def bloco_latencia():
     p = ["<h2>Latência</h2>"]
     for nome, atual in atuais:
         p.append(grafico(series[nome], "ms", html.escape(nome), html.escape(atual),
-                         0, teto, "ms"))
-    p.append("<small>Ping, média a cada 5 min.</small>")
+                         0, teto, "ms", buraco=360))
+    p.append("<small>Ping, média a cada 1 min.</small>")
     return "".join(p)
 
 
