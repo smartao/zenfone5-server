@@ -56,3 +56,5 @@ Amostra, uma linha por hora ou mais (data, bateria, temperatura, estado, memóri
 ## Em aberto
 
 A memória disponível caiu de cerca de 800 MB para 320 MB ao longo do teste, chegou a 68 MB na manhã de 29/12 e depois se recuperou em parte. **A causa é desconhecida** e está sendo investigada.
+
+Durante a etapa também foi corrigido um serviço que abortava sem parar: ver [o `mmgr`](etapa-4-mmgr.md). Não está demonstrado que ele cause a queda de memória.

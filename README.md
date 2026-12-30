@@ -9,7 +9,7 @@ Registro da tentativa de transformar um ASUS ZenFone 5 de 2014 (ASUS_T00J / A501
 
 Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Usos pretendidos, ainda não decididos: SSH, scripts Python, cron e um bot do Telegram que avise quando um site cair.
 
-## Situação em 29/12/2026
+## Situação em 30/12/2026
 
 | Etapa | Situação |
 |---|---|
@@ -25,6 +25,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Estabilidade em repouso | Passou em um teste de 6h49; não descarta travamentos raros |
 | 3. Termux, SSH e serviços | Concluída: SSH por chave, com início automático |
 | 4. Monitor de saúde do próprio celular | Concluída; queda de memória em investigação |
+| `mmgr` (modem) abortando a cada 5 s | Corrigido; testado com um reinício |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
@@ -51,6 +52,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 2, loop no reinício](docs/diario/etapa-2-loop.md): causa provável e correção
 - [Diário: Etapa 3, Termux e SSH](docs/diario/etapa-3-termux-ssh.md): acesso por chave
 - [Diário: Etapa 4, monitor](docs/diario/etapa-4-monitor.md): bateria, temperatura e memória
+- [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)
