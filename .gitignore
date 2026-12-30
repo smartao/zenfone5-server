@@ -25,3 +25,7 @@ locksettings*
 *.db
 *.db-*
 *.log
+
+# Cache do Python
+__pycache__/
+*.pyc

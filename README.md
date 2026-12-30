@@ -26,6 +26,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | 3. Termux, SSH e serviços | Concluída: SSH por chave, com início automático |
 | 4. Monitor de saúde do próprio celular | Concluída; queda de memória em investigação |
 | `mmgr` (modem) abortando a cada 5 s | Corrigido; testado com um reinício |
+| Painel de saúde e monitor de hosts | No ar na rede de casa; voltou após um reinício |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
@@ -53,6 +54,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 3, Termux e SSH](docs/diario/etapa-3-termux-ssh.md): acesso por chave
 - [Diário: Etapa 4, monitor](docs/diario/etapa-4-monitor.md): bateria, temperatura e memória
 - [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
+- [Diário: painel](docs/diario/painel.md): página de saúde e monitor de hosts
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)
