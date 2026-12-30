@@ -10,6 +10,8 @@ Uma página na porta 8080 do celular com:
 - o estado de cada host de `~/monitor/hosts.txt`, por ping ou HTTP 200 ([exemplo](../../scripts/hosts.exemplo.txt));
 - as quedas e voltas, gravadas em `~/monitor/hosts-eventos.csv`.
 
+O ping roda a cada 10 s, o HTTP a cada 60 s, e a página se atualiza a cada 10 s.
+
 Não há avisos: ele só registra.
 
 > [!WARNING]
