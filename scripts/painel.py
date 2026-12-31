@@ -772,10 +772,20 @@ def bloco_saude(avisos, criticos):
                 avisos.append("temperatura alta")
     except (KeyError, ValueError):
         pass
-    memoria_texto = tamanho(mem[0]) if mem else "sem acesso"
+    # O painel mostra a memoria usada (total menos disponivel); o saude.csv e o
+    # envio para a nuvem continuam com a disponivel.
+    memoria_texto, usadas = "sem acesso", []
+    if mem:
+        livre, total_mb = mem
+        usada = total_mb - livre
+        memoria_texto = "%d%% · %s" % (round(100 * usada / total_mb), tamanho(usada))
+        for l in leituras:
+            if l.get("memoria_mb", "").isdigit():
+                usadas.append({"data": l.get("data"),
+                               "usada": total_mb - int(l["memoria_mb"])})
     if mem and mem[0] < MEMORIA_BAIXA:
         memoria_texto = marca("alerta", memoria_texto)
-        avisos.append("pouca memória")
+        avisos.append("memória quase cheia")
 
     lido = "lido %s" % e(data_br(u["data"])) if idade is not None else "sem leitura"
     p = [par("<h2>📱 Celular</h2>", "<small>%s</small>" % lido)]
@@ -785,7 +795,7 @@ def bloco_saude(avisos, criticos):
         avisos.append("leitura do celular atrasada" if atrasada else "sem leitura do celular")
     p.append(grafico(leituras, "bateria", "🔋 Bateria", bateria, 0, 100, "%", velho))
     p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C", velho))
-    p.append(grafico(leituras, "memoria_mb", "🧠 Memória livre", memoria_texto,
+    p.append(grafico(usadas, "usada", "🧠 Memória usada", memoria_texto,
                      0, mem[1] if mem else 2048, "MB"))
     uso_cpu, valor_cpu = cpu()
     for rotulo, valor in (("⚙️ " + uso_cpu, valor_cpu), ("💾 Espaço livre",
