@@ -71,7 +71,7 @@ Adicionado em 31/12. O ZenFone não tem sensor de temperatura ambiente, mas os a
 - O [ar_lg.py](../../scripts/ar_lg.py) lê pela API oficial ThinQ Connect, só com pedidos de leitura.
 - A chave é criada em `connect-pat.lgthinq.com`, só com *Device List Retrieval* e *Device Status Inquiry*. No site, escolher o país certo (abriu em "Korea" aqui, e o login falhou).
 - A chave fica em `~/monitor/chave-lg` e o histórico em `~/monitor/comodos.csv`. Nenhum dos dois vai para o repositório nem para a nuvem.
-- O painel consulta a cada 5 min e mostra um gráfico de 24 h por cômodo. Um ar desconectado aparece com a última leitura e a hora dela.
+- O painel consulta a cada 5 min e mostra um gráfico de 24 h por cômodo. Um ar que nunca deu leitura (desativado, por exemplo) não aparece; um que parar de responder fica com a última leitura e a hora dela.
 - **Como voltar:** apagar `chave-lg`, reiniciar o painel e apagar o token no site da LG.
 
 ## Instalação

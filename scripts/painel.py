@@ -427,7 +427,10 @@ def bloco_comodos():
         graus, quando = c["graus"], c["quando"]
         if graus is None and series.get(nome):
             graus, quando = float(series[nome][-1]["graus"]), series[nome][-1]["data"]
-        valor = "sem leitura" if graus is None else "%s &deg;C" % num(graus)
+        # Um ar que nunca deu leitura (desativado) nao aparece.
+        if graus is None:
+            continue
+        valor = "%s &deg;C" % num(graus)
         situacao = [{"POWER_ON": "ligado", "POWER_OFF": "desligado"}.get(c["ligado"], "")]
         if c["falha"]:
             situacao.append(html.escape(c["falha"]))
@@ -438,7 +441,8 @@ def bloco_comodos():
         texto = " · ".join([valor] + [x for x in situacao if x])
         p.append(grafico(series.get(nome, []), "graus", html.escape(nome), texto,
                          15, 40, "&deg;C", velho))
-    return "".join(p)
+    # So o titulo: nenhum ar com leitura e nenhum erro.
+    return "".join(p) if len(p) > 1 else ""
 
 
 def memoria():
