@@ -10,6 +10,10 @@ Envio para a nuvem (opcional): so acontece se existirem os arquivos
 situacao de cada um, nunca os enderecos.
 
 So para a rede de casa: a pagina nao tem senha. Nao abra a porta no roteador.
+Temperatura dos comodos (opcional): so aparece se existirem o ar_lg.py ao
+lado deste arquivo e a chave em ~/monitor/chave-lg. So leitura; os nomes e as
+temperaturas ficam no celular e nao vao no resumo para a nuvem.
+
 Usa apenas a biblioteca padrao do Python.
 """
 import csv
@@ -27,6 +31,11 @@ from collections import deque
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    import ar_lg  # leitura dos ar-condicionados LG, opcional
+except ImportError:
+    ar_lg = None
+
 PASTA = os.path.expanduser("~/monitor")
 SAUDE = os.path.join(PASTA, "saude.csv")
 HOSTS = os.path.join(PASTA, "hosts.txt")
@@ -37,6 +46,11 @@ LINHAS_LATENCIA = 10000  # guarda 24 h de ate 6 hosts de ping
 NUVEM_URL = os.path.join(PASTA, "nuvem-url")
 NUVEM_CHAVE = os.path.join(PASTA, "chave-nuvem")
 INTERVALO_NUVEM = 60  # segundos entre envios para a nuvem
+COMODOS = os.path.join(PASTA, "comodos.csv")
+INTERVALO_AR = 300    # segundos entre consultas a LG
+ESPERA_LIMITE_AR = 1800  # pausa quando a LG diz que houve consultas demais
+AR_ATRASADO = 900     # s sem leitura do ar
+LINHAS_COMODOS = 3000  # guarda 24 h de ate 10 ares
 
 PORTA = 8080
 INTERVALO = 10       # segundos entre verificacoes por ping
@@ -65,6 +79,8 @@ cpu_anterior = None
 erro_hosts = []
 amostras = {}        # nome -> pings da fatia atual, em ms
 fatia_atual = None
+comodos = {}         # nome do ar -> ultima leitura
+erro_ar = ""
 
 
 def agora():
@@ -302,6 +318,129 @@ def enviar_sempre():
         anterior = resultado
 
 
+def gravar_comodos(linhas):
+    """Acrescenta [data, nome, graus] e limita o tamanho do arquivo."""
+    if not linhas:
+        return
+    with open(COMODOS, "a", newline="", encoding="utf-8") as arq:
+        csv.writer(arq).writerows(linhas)
+    if os.path.getsize(COMODOS) > 200000:
+        with open(COMODOS, encoding="utf-8") as arq:
+            ultimas = deque(arq, maxlen=LINHAS_COMODOS)
+        with open(COMODOS + ".novo", "w", encoding="utf-8") as arq:
+            arq.writelines(ultimas)
+        os.replace(COMODOS + ".novo", COMODOS)
+
+
+def ler_ares():
+    """Uma consulta a LG. Devolve quantos segundos esperar ate a proxima."""
+    global erro_ar
+    token = ler_texto(ar_lg.CHAVE)
+    if not token:
+        with trava:
+            comodos.clear()
+            erro_ar = ""
+        return INTERVALO_AR
+    try:
+        aparelhos = ar_lg.pedir("devices", token) or []
+    except Exception as e:  # sem internet, chave recusada etc.
+        texto = ar_lg.motivo(e)
+        with trava:
+            erro_ar = texto
+        return ESPERA_LIMITE_AR if "codigo 1306:" in texto else INTERVALO_AR
+    espera, novos, linhas, quando = INTERVALO_AR, {}, [], agora()
+    for ar in aparelhos:
+        info = ar.get("deviceInfo", {})
+        if info.get("deviceType") != "DEVICE_AIR_CONDITIONER":
+            continue
+        nome = info.get("alias") or info.get("modelName") or "ar"
+        with trava:
+            antes = comodos.get(nome, {})
+        # Sem leitura nova, mantem a ultima, com a hora dela.
+        item = {"graus": antes.get("graus"), "quando": antes.get("quando", ""),
+                "ligado": "", "falha": ""}
+        try:
+            estado = ar_lg.pedir("devices/%s/state" % ar["deviceId"], token) or {}
+            if isinstance(estado, list):  # uma unidade interna por item
+                estado = estado[0] if estado else {}
+            graus = ar_lg.graus_c(estado)
+            if graus is None:
+                item["falha"] = "temperatura não informada"
+            else:
+                item.update(graus=float(graus), quando=quando)
+                linhas.append([quando, nome, graus])
+            item["ligado"] = (estado.get("operation") or {}).get("airConOperationMode", "")
+        except Exception as e:
+            texto = ar_lg.motivo(e)
+            if "codigo 1306:" in texto:
+                espera = ESPERA_LIMITE_AR
+            item["falha"] = "desconectado" if "codigo 1222:" in texto else texto
+        novos[nome] = item
+    gravar_comodos(linhas)
+    with trava:
+        comodos.clear()
+        comodos.update(novos)
+        erro_ar = ""
+    return espera
+
+
+def vigiar_ares():
+    anterior = ""
+    while True:
+        try:
+            espera = ler_ares()
+        except Exception as e:  # a consulta nao pode parar por um erro
+            espera = INTERVALO_AR
+            print(agora(), "erro na leitura dos ares:", e, flush=True)
+        # So registra quando muda, para o log nao crescer sem parar.
+        if erro_ar != anterior:
+            print(agora(), "consulta a LG:", erro_ar or "ok", flush=True)
+            anterior = erro_ar
+        time.sleep(espera)
+
+
+def ler_comodos():
+    """nome -> leituras gravadas."""
+    series = {}
+    try:
+        with open(COMODOS, newline="", encoding="utf-8") as arq:
+            for l in csv.reader(deque(arq, maxlen=LINHAS_COMODOS)):
+                if len(l) == 3:
+                    series.setdefault(l[1], []).append({"data": l[0], "graus": l[2]})
+    except FileNotFoundError:
+        pass
+    return series
+
+
+def bloco_comodos():
+    """Temperatura de cada comodo com ar; vazio se nao foi configurado."""
+    with trava:
+        itens, erro = sorted(comodos.items()), erro_ar
+    if not itens and not erro:
+        return ""
+    p = ["<h2>❄️ Cômodos</h2>"]
+    if erro:
+        p.append("<div>%s</div>" % marca("alerta", "Sem consultar a LG: " + html.escape(erro)))
+    series = ler_comodos()
+    for nome, c in itens:
+        # Depois de reiniciar o painel, a ultima leitura vem do arquivo.
+        graus, quando = c["graus"], c["quando"]
+        if graus is None and series.get(nome):
+            graus, quando = float(series[nome][-1]["graus"]), series[nome][-1]["data"]
+        valor = "sem leitura" if graus is None else "%s &deg;C" % num(graus)
+        situacao = [{"POWER_ON": "ligado", "POWER_OFF": "desligado"}.get(c["ligado"], "")]
+        if c["falha"]:
+            situacao.append(html.escape(c["falha"]))
+        idade = segundos_desde(quando)
+        velho = ""
+        if idade is not None and (c["falha"] or idade > AR_ATRASADO):
+            velho = data_br(quando)
+        texto = " · ".join([valor] + [x for x in situacao if x])
+        p.append(grafico(series.get(nome, []), "graus", html.escape(nome), texto,
+                         15, 40, "&deg;C", velho))
+    return "".join(p)
+
+
 def memoria():
     """(disponivel, total) em MB, ou None.
 
@@ -379,9 +518,9 @@ polyline{fill:none;stroke:#1a73e8;stroke-width:1.5;vector-effect:non-scaling-str
 .h{display:flex;gap:1px;align-items:flex-end;height:14px;margin:4px 0 2px}
 .h i{flex:1;max-width:3px;height:7px;background:#34a853}.h i.f{height:14px;background:#d93025}
 @media(min-width:900px){body{max-width:960px}main{display:grid;column-gap:40px;
-grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;
-grid-template-areas:"hosts saude" "quedas saude"}
-#hosts{grid-area:hosts}#saude{grid-area:saude}#quedas{grid-area:quedas}}
+grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;
+grid-template-areas:"hosts saude" "comodos saude" "quedas saude"}
+#comodos{grid-area:comodos}#hosts{grid-area:hosts}#saude{grid-area:saude}#quedas{grid-area:quedas}}
 @media(prefers-color-scheme:dark){body{color:#eee;background:#161616}
 .item{border-color:#333}.ok{color:#81c995}.alerta{color:#fdd663}.fora{color:#f28b82}
 small{color:#aaa}}"""
@@ -690,6 +829,7 @@ def pagina():
         '<style>%s</style>' % (INTERVALO, titulo, ESTILO),
         par("<h1>🏠 ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
         '<main><section id="hosts"><h2>🖥️ Hosts</h2>', hosts,
+        '</section><section id="comodos">', bloco_comodos(),
         '</section><section id="quedas">', bloco_quedas(),
         '</section><section id="saude">', saude,
         "</section></main></html>",
@@ -737,6 +877,8 @@ def main():
     servidor = ThreadingHTTPServer(("0.0.0.0", PORTA), Pagina)
     threading.Thread(target=vigiar, daemon=True).start()
     threading.Thread(target=enviar_sempre, daemon=True).start()
+    if ar_lg:
+        threading.Thread(target=vigiar_ares, daemon=True).start()
     print(agora(), "painel na porta", PORTA, flush=True)
     servidor.serve_forever()
 

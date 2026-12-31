@@ -64,6 +64,16 @@ Concluído em 30/12. A cada 60 s, o painel envia por HTTPS um resumo para um Wor
 
 O código do Worker não está neste repositório.
 
+## Temperatura dos cômodos (opcional)
+
+Adicionado em 31/12. O ZenFone não tem sensor de temperatura ambiente, mas os ar-condicionados LG com o app ThinQ informam a do cômodo, inclusive desligados.
+
+- O [ar_lg.py](../../scripts/ar_lg.py) lê pela API oficial ThinQ Connect, só com pedidos de leitura.
+- A chave é criada em `connect-pat.lgthinq.com`, só com *Device List Retrieval* e *Device Status Inquiry*. No site, escolher o país certo (abriu em "Korea" aqui, e o login falhou).
+- A chave fica em `~/monitor/chave-lg` e o histórico em `~/monitor/comodos.csv`. Nenhum dos dois vai para o repositório nem para a nuvem.
+- O painel consulta a cada 5 min e mostra um gráfico de 24 h por cômodo. Um ar desconectado aparece com a última leitura e a hora dela.
+- **Como voltar:** apagar `chave-lg`, reiniciar o painel e apagar o token no site da LG.
+
 ## Instalação
 
 1. Instalar o Python no Termux (3.14.11 aqui: 43 pacotes, 667 MB, sem atualizar os que já existiam).

@@ -33,6 +33,7 @@ __pycache__/
 # Configuração local do painel
 chave-nuvem
 chave-lg
+comodos.csv
 nuvem-url
 hosts.txt
 hosts-eventos.csv
