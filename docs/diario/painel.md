@@ -80,6 +80,10 @@ Concluído em 30/12. A cada 60 s, o painel envia por HTTPS um resumo para um Wor
 
 O código do Worker não está neste repositório.
 
+## Painel fora de casa (31/12)
+
+Uma página privada no Claude (artefato) lê o último resumo do banco D1 pelo conector da Cloudflare de quem abre, só com consulta de leitura. Mostra hosts, bateria, temperatura, memória livre, cômodos, quedas e os períodos sem sinal. Não tem gráficos, latência, CPU nem espaço livre, porque o banco não guarda isso. Nada muda no celular nem na rede de casa. O código da página não está neste repositório. Conferido com dados fictícios; falta abrir na conta.
+
 ## Temperatura dos cômodos (opcional)
 
 Adicionado e confirmado no celular em 31/12. O ZenFone não tem sensor de temperatura ambiente, mas os ar-condicionados LG com o app ThinQ informam a temperatura do cômodo, inclusive desligados.
