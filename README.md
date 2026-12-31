@@ -9,7 +9,7 @@ Registro da tentativa de transformar um ASUS ZenFone 5 de 2014 (ASUS_T00J / A501
 
 Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Usos pretendidos, ainda não decididos: SSH, scripts Python, cron e um bot do Telegram que avise quando um site cair.
 
-## Situação em 30/12/2026
+## Situação em 31/12/2026
 
 | Etapa | Situação |
 |---|---|
@@ -29,6 +29,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Painel de saúde e monitor de hosts | No ar na rede de casa; voltou após um reinício |
 | Estado de casa no Claude Duet | Concluído; envia um resumo sem endereços para a Cloudflare |
 | Limite de carga da bateria | Kernel recompilado; para por volta de 85% |
+| Câmera | Consertada; câmera de segurança em andamento |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
@@ -58,6 +59,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
 - [Diário: painel](docs/diario/painel.md): página de saúde, monitor de hosts e temperatura dos cômodos
 - [Diário: limite de carga](docs/diario/limite-de-carga.md): kernel com teto de 4,11 V
+- [Diário: câmera](docs/diario/camera.md): correção de 1 byte no driver
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)
