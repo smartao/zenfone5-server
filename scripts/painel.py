@@ -581,16 +581,17 @@ def bloco_saude(avisos):
 
     idade = segundos_desde(u.get("data"))
     lido = "lido %s" % e(data_br(u["data"])) if idade is not None else "sem leitura"
-    p = [par("<h2>Celular</h2>", "<small>%s</small>" % lido)]
+    p = [par("<h2>📱 Celular</h2>", "<small>%s</small>" % lido)]
     if idade is None or idade > SAUDE_ATRASADA:
         quanto = "Sem leitura há %s" % duracao(idade) if idade is not None else "Sem leitura do celular"
         p.append("<div>%s</div>" % marca("alerta", quanto))
         avisos.append("leitura do celular atrasada")
-    p.append(grafico(leituras, "bateria", "Bateria", bateria, 0, 100, "%"))
-    p.append(grafico(leituras, "temperatura", "Temperatura", temperatura, 20, 50, "&deg;C"))
-    p.append(grafico(leituras, "memoria_mb", "Memória livre", memoria_texto,
+    p.append(grafico(leituras, "bateria", "🔋 Bateria", bateria, 0, 100, "%"))
+    p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C"))
+    p.append(grafico(leituras, "memoria_mb", "🧠 Memória livre", memoria_texto,
                      0, mem[1] if mem else 2048, "MB"))
-    for rotulo, valor in (cpu(), ("Espaço livre",
+    uso_cpu, valor_cpu = cpu()
+    for rotulo, valor in (("⚙️ " + uso_cpu, valor_cpu), ("💾 Espaço livre",
                                   tamanho(disco.f_bavail * disco.f_frsize // 1048576))):
         p.append('<div class="item">%s</div>' % par(rotulo, valor))
     return "".join(p)
@@ -611,7 +612,7 @@ def bloco_latencia():
             series[nome].append({"data": data, "ms": ms})
             maior = max(maior, int(ms))
     teto = next((t for t in (100, 200, 500, 1000, 2000) if maior <= t), 5000)
-    p = ["<h2>Latência</h2>"]
+    p = ["<h2>📶 Latência</h2>"]
     for nome, atual in atuais:
         p.append(grafico(series[nome], "ms", html.escape(nome), html.escape(atual),
                          0, teto, "ms", buraco=360))
@@ -637,7 +638,7 @@ def bloco_quedas():
         else:
             quedas.append((data, nome, "voltou"))
     quedas.extend((data, nome, marca("fora", "caiu")) for nome, data in abertas.items())
-    p = ["<h2>Quedas</h2>"]
+    p = ["<h2>🚨 Quedas</h2>"]
     for data, nome, texto in sorted(quedas, reverse=True)[:20]:
         p.append('<div class="item">%s</div>' % par(
             "%s &nbsp; %s" % (html.escape(data_br(data, sempre=True)), html.escape(nome)), texto))
@@ -655,8 +656,8 @@ def pagina():
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta http-equiv="refresh" content="%d"><title>%s</title>'
         '<style>%s</style>' % (INTERVALO, titulo, ESTILO),
-        par("<h1>ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
-        '<main><section id="hosts"><h2>Hosts</h2>', hosts,
+        par("<h1>🏠 ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
+        '<main><section id="hosts"><h2>🖥️ Hosts</h2>', hosts,
         '</section><section id="latencia">', bloco_latencia(),
         '</section><section id="saude">', saude,
         '</section><section id="quedas">', bloco_quedas(),
