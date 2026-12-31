@@ -29,7 +29,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Painel de saúde e monitor de hosts | No ar na rede de casa; voltou após um reinício |
 | Estado de casa no Claude Duet | Concluído; envia um resumo sem endereços para a Cloudflare |
 | Limite de carga da bateria | Kernel recompilado; para por volta de 85% |
-| Câmera | Consertada; câmera de segurança em andamento |
+| Câmera | Consertada; uso como câmera de segurança descartado (sem visão noturna) |
 
 **O celular agora roda Android 11 (LineageOS 18.1, não oficial), com o TWRP como recovery. Os dados antigos foram apagados. Não cadastre PIN, padrão nem senha nesta ROM.**
 
@@ -59,7 +59,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
 - [Diário: painel](docs/diario/painel.md): página de saúde, monitor de hosts e temperatura dos cômodos
 - [Diário: limite de carga](docs/diario/limite-de-carga.md): kernel com teto de 4,11 V
-- [Diário: câmera](docs/diario/camera.md): correção de 1 byte no driver
+- [Diário: câmera](docs/diario/camera.md): correção de 1 byte no driver e foto pelo Termux
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
 - [Mapa de partições](docs/particoes.md)

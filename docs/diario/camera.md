@@ -2,7 +2,7 @@
 
 **Resultado: o app Câmera tira foto depois de uma correção de 1 byte no driver. Testado com um reinício.**
 
-A câmera de segurança (foto periódica) ainda está em andamento.
+A foto pelo Termux também funciona com a tela apagada. A ideia de usar o celular como câmera de segurança foi **encerrada** por falta de visão noturna.
 
 > [!CAUTION]
 > Isto altera um arquivo do sistema. O deslocamento vale só para o arquivo com o SHA-256 original indicado abaixo. Confira antes de mudar qualquer byte. O binário é da ASUS e não está neste repositório.
@@ -35,3 +35,17 @@ Gravado com aprovação: `adb root`, `/` remontado para escrita, `cp` sobre o ar
 ## Como voltar
 
 Copiar o arquivo original, guardado no PC, para o mesmo lugar, do mesmo modo, e reiniciar. Reinstalar a ROM também desfaz a correção.
+
+## Foto pelo Termux
+
+O Termux:API recusava a foto (`CAMERA_DISABLED`), mesmo com a permissão de câmera liberada: o serviço estava em segundo plano, sem a capacidade de câmera (`capability=---` no `dumpsys appops`). Depois de abrir o Termux na tela uma vez, a capacidade passou a `-CM`:
+
+```bash
+adb shell 'am start -n com.termux/.app.TermuxActivity'
+```
+
+A partir daí, o `termux-camera-photo` funcionou com a tela apagada (duas fotos, com 3 minutos entre elas). Não testado depois de reiniciar o celular.
+
+## Encerramento
+
+A qualidade da foto pelo Termux ficou igual à do app Câmera. Sem infravermelho, a câmera não serve à noite, que é quando mais faria falta. A foto periódica, o filtro de mudança e o envio para a nuvem não foram montados.
