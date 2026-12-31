@@ -84,7 +84,7 @@ O código do Worker não está neste repositório.
 
 Adicionado e confirmado no celular em 31/12. O ZenFone não tem sensor de temperatura ambiente, mas os ar-condicionados LG com o app ThinQ informam a temperatura do cômodo, inclusive desligados.
 
-O [ar_lg.py](../../scripts/ar_lg.py) lê pela API oficial ThinQ Connect, só com pedidos de leitura. O painel consulta a cada 5 min e mostra um gráfico de 24 h por cômodo. Um ar que nunca deu leitura (desativado, por exemplo) não aparece; um que parar de responder fica com a última leitura e a hora dela. Os nomes e as temperaturas ficam no celular e não vão para a nuvem.
+O [ar_lg.py](../../scripts/ar_lg.py) lê pela API oficial ThinQ Connect, só com pedidos de leitura. O painel consulta a cada 5 min e mostra um gráfico de 24 h por cômodo. Um ar que nunca deu leitura (desativado, por exemplo) não aparece; um que parar de responder fica com a última leitura e a hora dela. Com o envio para a nuvem ligado, o nome do cômodo, a última temperatura, a hora da leitura e se o ar está ligado vão para o banco privado, para a consulta pelo Claude Duet. A chave da LG não sai do celular.
 
 ### Criar a chave só de leitura
 

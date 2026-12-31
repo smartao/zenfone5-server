@@ -10,7 +10,7 @@ Nenhum deles grava em partições do celular. Os de preparação rodam no Linux 
 | `backup-twrp.sh` | Com o celular no TWRP, copia as partições pequenas e confere os MD5 |
 | `comparar-desbloqueio.py [PASTA]` | Compara os arquivos modificados com os da ASUS |
 | `monitor.sh [uma-vez]` | Roda no Termux e grava bateria, temperatura, memória e espaço em `~/monitor` |
-| `painel.py [testar\|enviar]` | Roda no Termux: página na rede de casa (porta 8080) com a saúde do celular e um monitor de hosts por ping (a cada 10 s) ou HTTP 200 (a cada 60 s), com gráfico de latência do ping; exemplo de lista em `hosts.exemplo.txt`. Opcional: com `~/monitor/nuvem-url` e `~/monitor/chave-nuvem`, envia um resumo por HTTPS a cada 60 s. Opcional: com `ar_lg.py` ao lado e a chave em `~/monitor/chave-lg`, mostra a temperatura dos cômodos com ar LG (consulta a cada 5 min; não vai para a nuvem) |
+| `painel.py [testar\|enviar]` | Roda no Termux: página na rede de casa (porta 8080) com a saúde do celular e um monitor de hosts por ping (a cada 10 s) ou HTTP 200 (a cada 60 s), com gráfico de latência do ping; exemplo de lista em `hosts.exemplo.txt`. Opcional: com `~/monitor/nuvem-url` e `~/monitor/chave-nuvem`, envia um resumo por HTTPS a cada 60 s. Opcional: com `ar_lg.py` ao lado e a chave em `~/monitor/chave-lg`, mostra a temperatura dos cômodos com ar LG (consulta a cada 5 min; com o envio para a nuvem ligado, vão o nome, a temperatura, a hora e se o ar está ligado) |
 | `ar_lg.py` | Roda no Termux: teste de leitura da temperatura dos ar-condicionados LG (API ThinQ Connect), com a chave em `~/monitor/chave-lg`; não muda nada nos aparelhos |
 
 `preparar-arquivos.sh` espera o zip 2.22.40.540 em `~/Downloads` e grava em `~/zenfone-etapa2`. Para outros caminhos:

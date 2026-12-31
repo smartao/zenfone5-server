@@ -7,7 +7,8 @@ Uso: painel.py           serve a pagina e verifica os hosts
 
 Envio para a nuvem (opcional): so acontece se existirem os arquivos
 ~/monitor/nuvem-url e ~/monitor/chave-nuvem. Vao os nomes dos hosts e a
-situacao de cada um, nunca os enderecos.
+situacao de cada um, nunca os enderecos, e os nomes e temperaturas dos
+comodos.
 
 So para a rede de casa: a pagina nao tem senha. Nao abra a porta no roteador.
 Temperatura dos comodos (opcional): so aparece se existirem o ar_lg.py ao
@@ -264,6 +265,27 @@ def ler_texto(caminho):
         return ""
 
 
+def comodos_nuvem():
+    """Ultima temperatura de cada comodo que ja teve leitura."""
+    with trava:
+        itens = sorted(comodos.items())
+    series = ler_comodos()
+    lista = []
+    for nome, c in itens:
+        graus, quando = c["graus"], c["quando"]
+        if graus is None and series.get(nome):
+            graus, quando = float(series[nome][-1]["graus"]), series[nome][-1]["data"]
+        if graus is None:  # nunca deu leitura (ar desativado)
+            continue
+        item = {"nome": nome, "graus": graus, "lido_em": quando,
+                "ar": {"POWER_ON": "ligado", "POWER_OFF": "desligado"}.get(
+                    c["ligado"], "não informado")}
+        if c["falha"]:
+            item["sem_leitura_nova"] = True  # "graus" e da hora em lido_em
+        lista.append(item)
+    return lista
+
+
 def resumo_nuvem():
     """O que vai para a nuvem: sem enderecos e sem detalhes de rede."""
     with trava:
@@ -278,6 +300,7 @@ def resumo_nuvem():
     return {"hosts": hosts,
             "celular": {c: u.get(c) for c in
                         ("data", "bateria", "temperatura", "estado", "memoria_mb")},
+            "comodos": comodos_nuvem(),
             "quedas_recentes": [dict(zip(("data", "nome", "situacao"), l))
                                 for l in ler_eventos()[-10:]]}
 
