@@ -373,15 +373,15 @@ h2{font-size:1rem;margin:24px 0 4px}small{font-size:.8rem;color:#666}
 .l>:last-child{text-align:right}.item{padding:8px 0;border-bottom:1px solid #ddd}
 .ok{color:#137333}.alerta{color:#8a5a00}.fora{color:#b3261e;font-weight:bold}
 .resumo{font-weight:bold;margin:8px 0}
+.velho{opacity:.6}.velho b{font-weight:400}.lat{margin-top:4px}.lat polyline{stroke-width:1}
 svg{display:block;width:100%;height:48px;margin:4px 0;background:rgba(128,128,128,.08)}
 polyline{fill:none;stroke:#1a73e8;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .h{display:flex;gap:1px;align-items:flex-end;height:14px;margin:4px 0 2px}
 .h i{flex:1;max-width:3px;height:7px;background:#34a853}.h i.f{height:14px;background:#d93025}
 @media(min-width:900px){body{max-width:960px}main{display:grid;column-gap:40px;
-grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;
-grid-template-areas:"hosts saude" "latencia saude" "quedas saude"}
-#hosts{grid-area:hosts}#latencia{grid-area:latencia}#saude{grid-area:saude}
-#quedas{grid-area:quedas}}
+grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;
+grid-template-areas:"hosts saude" "quedas saude"}
+#hosts{grid-area:hosts}#saude{grid-area:saude}#quedas{grid-area:quedas}}
 @media(prefers-color-scheme:dark){body{color:#eee;background:#161616}
 .item{border-color:#333}.ok{color:#81c995}.alerta{color:#fdd663}.fora{color:#f28b82}
 small{color:#aaa}}"""
@@ -421,7 +421,8 @@ def duracao(segundos):
     if s < 3600:
         return "%d min" % (s // 60)
     if s < 86400:
-        return "%d h %d min" % (s // 3600, s % 3600 // 60)
+        horas, minutos = s // 3600, s % 3600 // 60
+        return "%d h %d min" % (horas, minutos) if minutos else "%d h" % horas
     return "%d d %d h" % (s // 86400, s % 86400 // 3600)
 
 
@@ -448,6 +449,7 @@ def bloco_hosts():
     e = html.escape
     p, caidos, avisos = [], [], []
     incerto = False
+    series = latencias()
     with trava:
         if erro_hosts:
             linhas_erradas = ", ".join(map(str, erro_hosts))
@@ -460,21 +462,28 @@ def bloco_hosts():
             intervalo = INTERVALO_HTTP if tipo == "http" else INTERVALO
             idade = time.time() - h["verificado_em"]
             atrasado = idade > max(3 * intervalo, 45)
+            ultimo_ok = h["historico"][-1]
             detalhe = e(h["detalhe"])
-            if h["historico"][-1]:
+            if ultimo_ok:
                 ms = int(h["detalhe"].split()[0])
                 if ms >= 1000:
                     detalhe = "%s s" % num(ms / 1000)
                 if ms > LENTO_MS[tipo]:
                     detalhe = marca("alerta", detalhe + " (lento)")
                     avisos.append("%s lento" % e(nome))
+            # No ping, o valor atual fica junto do grafico de latencia.
+            if tipo == "ping":
+                atual = detalhe if ultimo_ok else marca("fora", detalhe)
+                partes = []
+            else:
+                partes = [detalhe]
             ordem = 2
             if h["fora"]:
                 ordem = 0
                 ha = segundos_desde(h["desde"])
                 quanto = "há %s" % duracao(ha) if ha is not None else ""
                 sit = marca("fora", "fora")
-                detalhe = "%s (%s) · %s" % (quanto, e(data_br(h["desde"])), detalhe)
+                partes.insert(0, "%s (%s)" % (quanto, e(data_br(h["desde"]))))
                 caidos.append("%s, %s" % (e(nome), quanto))
             elif h["falhas"]:
                 ordem = 1
@@ -486,27 +495,33 @@ def bloco_hosts():
             if atrasado:
                 ordem = min(ordem, 1)
                 sit += " · " + marca("alerta", "sem leitura há %s" % duracao(idade))
+                partes.append("lido %s" % h["quando"][11:])
                 avisos.append("leitura atrasada de %s" % e(nome))
                 incerto = True
             barras = "".join("<i></i>" if ok else '<i class="f"></i>' for ok in h["historico"])
-            itens.append((ordem, '<div class="item">%s<div class="h">%s</div>%s</div>' % (
+            latencia = grafico_latencia(series.get(nome, []), atual) if tipo == "ping" else ""
+            itens.append((ordem, '<div class="item">%s<div class="h">%s</div>%s%s</div>' % (
                 par(e(nome), sit), barras,
-                par("<small>%s · %s</small>" % (detalhe, h["quando"][11:]),
-                    "<small>últimos %s</small>" % duracao(len(h["historico"]) * intervalo)))))
+                par("<small>%s</small>" % " · ".join(partes),
+                    "<small>últimos %s</small>" % duracao(len(h["historico"]) * intervalo)),
+                latencia)))
         # Os caidos primeiro; no mais, a ordem do hosts.txt.
         p.extend(item for _, item in sorted(itens, key=lambda i: i[0]))
+        if any(tipo == "ping" for _, tipo, _ in estado):
+            p.append("<small>Latência: ping, média a cada 1 min.</small>")
         total = len(estado)
     return "".join(p), total, caidos, avisos, incerto
 
 
-def resumo(total, caidos, avisos, incerto):
+def resumo(total, caidos, avisos, incerto, criticos):
     """(html do topo, titulo da aba)."""
     topo = []
     if caidos:
         topo.append(("", marca("fora", "Fora: " + "; ".join(caidos))))
-    elif total and not incerto:
+    topo.extend(("", marca("fora", c)) for c in criticos)
+    if not caidos and total and not incerto:
         topo.append(("", marca("ok", "Tudo no ar (%d de %d)" % (total, total))))
-    elif not total:
+    elif not caidos and not total:
         topo.append(("", "Sem dados dos hosts"))
     if avisos:
         # Sem outra frase no topo, o aviso fica em destaque.
@@ -515,6 +530,8 @@ def resumo(total, caidos, avisos, incerto):
     html_topo = "".join("<p%s>%s</p>" % ("" if c else ' class="resumo"', t) for c, t in topo)
     if caidos:
         titulo = "✕ %d fora" % len(caidos)
+    elif criticos:
+        titulo = "✕ crítico"
     elif avisos:
         titulo = "⚠ atenção"
     else:
@@ -522,7 +539,7 @@ def resumo(total, caidos, avisos, incerto):
     return html_topo, titulo + " · ZenFone"
 
 
-def grafico(leituras, campo, titulo, atual, menor, maior, unidade, buraco=900):
+def linha_grafico(leituras, campo, menor, maior, buraco=900):
     """Ultimas 24 h pelo horario, em escala fixa; buraco nos dados corta a linha."""
     pontos, trechos, anterior = [], [], None
     for l in leituras:
@@ -540,26 +557,59 @@ def grafico(leituras, campo, titulo, atual, menor, maior, unidade, buraco=900):
         y = 46 - (min(maior, max(menor, valor)) - menor) * 42 / ((maior - menor) or 1)
         trechos[-1].append("%.1f,%.1f" % (x, y))
         pontos.append(valor)
-    p = ['<div class="item">', par("%s <small>(escala %d a %d %s)</small>"
-                                   % (titulo, menor, maior, unidade), "<b>%s</b>" % atual)]
     if len(pontos) < 2:
-        p.append("<small>sem dados suficientes para o gráfico</small>")
-    else:
-        p.append('<svg viewBox="0 0 300 50" preserveAspectRatio="none">%s</svg>'
-                 % "".join('<polyline points="%s"/>' % " ".join(t) for t in trechos))
-        p.append('<div class="l"><small>há 24 h</small><small>mín %s · máx %s</small>'
-                 '<small>agora</small></div>' % (num(min(pontos)), num(max(pontos))))
-    p.append("</div>")
-    return "".join(p)
+        return "<small>sem dados suficientes para o gráfico</small>"
+    return ('<svg viewBox="0 0 300 50" preserveAspectRatio="none">%s</svg>'
+            '<div class="l"><small>há 24 h</small><small>mín %s · máx %s</small>'
+            '<small>agora</small></div>'
+            % ("".join('<polyline points="%s"/>' % " ".join(t) for t in trechos),
+               num(min(pontos)), num(max(pontos))))
 
 
-def bloco_saude(avisos):
-    """HTML da saude do celular; acrescenta os problemas em avisos."""
+def grafico(leituras, campo, titulo, atual, menor, maior, unidade, velho=""):
+    """Item com titulo, valor atual e grafico. velho: hora da leitura atrasada."""
+    valor = "<b>%s</b>" % atual
+    if velho:
+        valor = '<span class="velho">%s (%s)</span>' % (valor, velho)
+    return '<div class="item">%s%s</div>' % (
+        par("%s <small>(%d a %d %s)</small>" % (titulo, menor, maior, unidade), valor),
+        linha_grafico(leituras, campo, menor, maior))
+
+
+def escala_latencia(valores):
+    """Teto pela maioria (95%) dos pontos: um pico nao achata o resto."""
+    v = sorted(valores)
+    p95 = v[int(.95 * (len(v) - 1))] if v else 0
+    return next((t for t in (10, 20, 50, 100, 200, 500, 1000, 2000) if p95 * 1.3 <= t), 5000)
+
+
+def latencias():
+    """nome -> pontos das ultimas 24 h."""
+    series = {}
+    for data, nome, ms in ler_latencia():
+        idade = segundos_desde(data)
+        if ms.isdigit() and idade is not None and idade <= 86400:
+            series.setdefault(nome, []).append({"data": data, "ms": ms})
+    return series
+
+
+def grafico_latencia(pontos, atual):
+    teto = escala_latencia([int(x["ms"]) for x in pontos])
+    return '<div class="lat">%s%s</div>' % (
+        par("<small>latência 24 h (0 a %d ms)</small>" % teto, "<b>%s</b>" % atual),
+        linha_grafico(pontos, "ms", 0, teto, buraco=360))
+
+
+def bloco_saude(avisos, criticos):
+    """HTML da saude do celular; acrescenta os problemas em avisos e criticos."""
     e = html.escape
     leituras = ler_saude()
     u = leituras[-1] if leituras else {}
     mem = memoria()
     disco = os.statvfs(PASTA)
+    idade = segundos_desde(u.get("data"))
+    atrasada = idade is not None and idade > SAUDE_ATRASADA
+    velho = e(data_br(u["data"])) if atrasada else ""
 
     bateria = "sem leitura"
     if u.get("bateria"):
@@ -570,8 +620,13 @@ def bloco_saude(avisos):
         graus = float(u["temperatura"])
         temperatura = "%s &deg;C" % num(graus)
         if graus >= TEMP_ALTA:
-            temperatura = marca("fora" if graus >= TEMP_CRITICA else "alerta", temperatura)
-            avisos.append("temperatura alta")
+            if graus >= TEMP_CRITICA:
+                criticos.append("Temperatura crítica: %s%s"
+                                % (temperatura, " (lida %s)" % velho if velho else ""))
+                temperatura = marca("fora", temperatura)
+            else:
+                temperatura = marca("alerta", temperatura)
+                avisos.append("temperatura alta")
     except (KeyError, ValueError):
         pass
     memoria_texto = tamanho(mem[0]) if mem else "sem acesso"
@@ -579,44 +634,20 @@ def bloco_saude(avisos):
         memoria_texto = marca("alerta", memoria_texto)
         avisos.append("pouca memória")
 
-    idade = segundos_desde(u.get("data"))
     lido = "lido %s" % e(data_br(u["data"])) if idade is not None else "sem leitura"
     p = [par("<h2>📱 Celular</h2>", "<small>%s</small>" % lido)]
     if idade is None or idade > SAUDE_ATRASADA:
         quanto = "Sem leitura há %s" % duracao(idade) if idade is not None else "Sem leitura do celular"
         p.append("<div>%s</div>" % marca("alerta", quanto))
-        avisos.append("leitura do celular atrasada")
-    p.append(grafico(leituras, "bateria", "🔋 Bateria", bateria, 0, 100, "%"))
-    p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C"))
+        avisos.append("leitura do celular atrasada" if atrasada else "sem leitura do celular")
+    p.append(grafico(leituras, "bateria", "🔋 Bateria", bateria, 0, 100, "%", velho))
+    p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C", velho))
     p.append(grafico(leituras, "memoria_mb", "🧠 Memória livre", memoria_texto,
                      0, mem[1] if mem else 2048, "MB"))
     uso_cpu, valor_cpu = cpu()
     for rotulo, valor in (("⚙️ " + uso_cpu, valor_cpu), ("💾 Espaço livre",
                                   tamanho(disco.f_bavail * disco.f_frsize // 1048576))):
         p.append('<div class="item">%s</div>' % par(rotulo, valor))
-    return "".join(p)
-
-
-def bloco_latencia():
-    """Um grafico por host de ping, todos na mesma escala para comparar."""
-    with trava:
-        atuais = [(nome, h["detalhe"] if h["historico"][-1] else "sem resposta")
-                  for (nome, tipo, _), h in estado.items() if tipo == "ping"]
-    if not atuais:
-        return ""
-    series = {nome: [] for nome, _ in atuais}
-    maior = 0
-    for data, nome, ms in ler_latencia():
-        idade = segundos_desde(data)
-        if nome in series and ms.isdigit() and idade is not None and idade <= 86400:
-            series[nome].append({"data": data, "ms": ms})
-            maior = max(maior, int(ms))
-    teto = next((t for t in (100, 200, 500, 1000, 2000) if maior <= t), 5000)
-    p = ["<h2>📶 Latência</h2>"]
-    for nome, atual in atuais:
-        p.append(grafico(series[nome], "ms", html.escape(nome), html.escape(atual),
-                         0, teto, "ms", buraco=360))
-    p.append("<small>Ping, média a cada 1 min.</small>")
     return "".join(p)
 
 
@@ -638,7 +669,7 @@ def bloco_quedas():
         else:
             quedas.append((data, nome, "voltou"))
     quedas.extend((data, nome, marca("fora", "caiu")) for nome, data in abertas.items())
-    p = ["<h2>🚨 Quedas</h2>"]
+    p = ["<h2>📋 Quedas</h2>"]
     for data, nome, texto in sorted(quedas, reverse=True)[:20]:
         p.append('<div class="item">%s</div>' % par(
             "%s &nbsp; %s" % (html.escape(data_br(data, sempre=True)), html.escape(nome)), texto))
@@ -649,8 +680,9 @@ def bloco_quedas():
 
 def pagina():
     hosts, total, caidos, avisos, incerto = bloco_hosts()
-    saude = bloco_saude(avisos)
-    topo, titulo = resumo(total, caidos, avisos, incerto)
+    criticos = []
+    saude = bloco_saude(avisos, criticos)
+    topo, titulo = resumo(total, caidos, avisos, incerto, criticos)
     return "".join([
         '<!doctype html><html lang="pt-BR"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -658,9 +690,8 @@ def pagina():
         '<style>%s</style>' % (INTERVALO, titulo, ESTILO),
         par("<h1>🏠 ZenFone 5</h1>", "<small>%s</small>" % agora()[11:16]), topo,
         '<main><section id="hosts"><h2>🖥️ Hosts</h2>', hosts,
-        '</section><section id="latencia">', bloco_latencia(),
-        '</section><section id="saude">', saude,
         '</section><section id="quedas">', bloco_quedas(),
+        '</section><section id="saude">', saude,
         "</section></main></html>",
     ]).encode("utf-8")
 
