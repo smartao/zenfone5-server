@@ -82,7 +82,9 @@ O código do Worker não está neste repositório.
 
 ## Painel fora de casa (31/12)
 
-Uma página privada no Claude (artefato) lê o último resumo do banco D1 pelo conector da Cloudflare de quem abre, só com consulta de leitura. Mostra hosts, bateria, temperatura, memória livre, cômodos, quedas e os períodos sem sinal. Não tem gráficos, latência, CPU nem espaço livre, porque o banco não guarda isso. Nada muda no celular nem na rede de casa. O código da página não está neste repositório. Conferido com dados fictícios; falta abrir na conta.
+Uma página privada no Claude (artefato) lê o último resumo do banco D1 pelo conector da Cloudflare de quem abre, só com consulta de leitura. Mostra hosts, bateria, temperatura, memória livre, cômodos, quedas e os períodos sem sinal. Não mostra CPU nem espaço livre, porque o celular não envia isso. O código da página não está neste repositório. Aberta e conferida na conta em 31/12.
+
+No mesmo dia entraram os gráficos de 24 h: o Worker passou a gravar um ponto a cada 5 min em uma tabela `historico` do D1, guardada por 7 dias. A latência por host só aparece depois de atualizar o `painel.py` no celular. Para voltar atrás, reenviar o Worker anterior e apagar a tabela.
 
 ## Temperatura dos cômodos (opcional)
 

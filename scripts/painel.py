@@ -286,6 +286,16 @@ def comodos_nuvem():
     return lista
 
 
+def latencia_nuvem():
+    """nome -> latencia media (ms) dos ultimos 5 min, para o grafico da nuvem."""
+    medias = {}
+    for nome, pontos in latencias().items():
+        ms = [int(x["ms"]) for x in pontos if segundos_desde(x["data"]) <= 300]
+        if ms:
+            medias[nome] = round(sum(ms) / len(ms))
+    return medias
+
+
 def resumo_nuvem():
     """O que vai para a nuvem: sem enderecos e sem detalhes de rede."""
     with trava:
@@ -301,6 +311,7 @@ def resumo_nuvem():
             "celular": {c: u.get(c) for c in
                         ("data", "bateria", "temperatura", "estado", "memoria_mb")},
             "comodos": comodos_nuvem(),
+            "latencia": latencia_nuvem(),
             "quedas_recentes": [dict(zip(("data", "nome", "situacao"), l))
                                 for l in ler_eventos()[-10:]]}
 
