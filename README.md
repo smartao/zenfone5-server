@@ -56,7 +56,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 3, Termux e SSH](docs/diario/etapa-3-termux-ssh.md): acesso por chave
 - [Diário: Etapa 4, monitor](docs/diario/etapa-4-monitor.md): bateria, temperatura e memória
 - [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
-- [Diário: painel](docs/diario/painel.md): página de saúde e monitor de hosts
+- [Diário: painel](docs/diario/painel.md): página de saúde, monitor de hosts e temperatura dos cômodos
 - [Diário: limite de carga](docs/diario/limite-de-carga.md): kernel com teto de 4,11 V
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
 - [Restauração](docs/restauracao.md): firmware, checksums e limites
