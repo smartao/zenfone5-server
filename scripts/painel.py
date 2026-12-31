@@ -709,13 +709,16 @@ def linha_grafico(leituras, campo, menor, maior, buraco=900):
                num(min(pontos)), num(max(pontos))))
 
 
-def grafico(leituras, campo, titulo, atual, menor, maior, unidade, velho=""):
-    """Item com titulo, valor atual e grafico. velho: hora da leitura atrasada."""
+def grafico(leituras, campo, titulo, atual, menor, maior, unidade, velho="", nota=""):
+    """Item com titulo, valor atual e grafico. velho: hora da leitura atrasada.
+    nota: segunda linha, a direita, abaixo do valor."""
     valor = "<b>%s</b>" % atual
     if velho:
         valor = '<span class="velho">%s (%s)</span>' % (valor, velho)
-    return '<div class="item">%s%s</div>' % (
-        par("%s <small>(%d a %d %s)</small>" % (titulo, menor, maior, unidade), valor),
+    if nota:
+        nota = par("", "<small>%s</small>" % nota)
+    return '<div class="item">%s%s%s</div>' % (
+        par("%s <small>(%d a %d %s)</small>" % (titulo, menor, maior, unidade), valor), nota,
         linha_grafico(leituras, campo, menor, maior))
 
 
@@ -796,7 +799,8 @@ def bloco_saude(avisos, criticos):
     p.append(grafico(leituras, "bateria", "🔋 Bateria", bateria, 0, 100, "%", velho))
     p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C", velho))
     p.append(grafico(usadas, "usada", "🧠 Memória usada", memoria_texto,
-                     0, mem[1] if mem else 2048, "MB"))
+                     0, mem[1] if mem else 2048, "MB",
+                     nota="livre: %s" % tamanho(mem[0]) if mem else ""))
     uso_cpu, valor_cpu = cpu()
     for rotulo, valor in (("⚙️ " + uso_cpu, valor_cpu), ("💾 Espaço livre",
                                   tamanho(disco.f_bavail * disco.f_frsize // 1048576))):
