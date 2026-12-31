@@ -73,7 +73,7 @@ Em 31/12 entraram ícones nos títulos e uma segunda revisão, com 10 ajustes:
 
 Concluído em 30/12. A cada 60 s, o painel envia por HTTPS um resumo para um Worker da Cloudflare, que guarda em um banco D1. O Claude Duet consulta o D1 pelo conector da Cloudflare, que voltou a ficar **somente leitura**.
 
-- **Vai no resumo:** nomes e situação dos hosts, bateria, temperatura, memória e quedas recentes. **Não vão endereços.**
+- **Vai no resumo:** nomes e situação dos hosts, bateria, temperatura, memória, quedas recentes e, desde 31/12, a temperatura dos cômodos (confirmado no banco no mesmo dia). **Não vão endereços.**
 - **Configuração no celular:** `~/monitor/nuvem-url` e `~/monitor/chave-nuvem`. A chave é secreta e nenhum dos dois vai para o repositório.
 - **Sem sinal:** mais de 3 minutos sem envio conta como "sem sinal". Pode ser internet, luz ou o celular travado.
 - **Como voltar:** apagar `nuvem-url` e reiniciar o painel.
