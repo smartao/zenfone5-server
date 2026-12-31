@@ -813,7 +813,7 @@ def bloco_quedas():
             quedas.append((data, nome, "voltou"))
     quedas.extend((data, nome, marca("fora", "caiu")) for nome, data in abertas.items())
     p = ["<h2>📋 Quedas</h2>"]
-    for data, nome, texto in sorted(quedas, reverse=True)[:20]:
+    for data, nome, texto in sorted(quedas, reverse=True)[:5]:
         p.append('<div class="item">%s</div>' % par(
             "%s &nbsp; %s" % (html.escape(data_br(data, sempre=True)), html.escape(nome)), texto))
     if not quedas:
