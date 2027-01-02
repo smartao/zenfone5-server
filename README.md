@@ -58,6 +58,7 @@ Dados de antes da instalação, com o Android de fábrica:
 - [Diário: Etapa 4, monitor](docs/diario/etapa-4-monitor.md): bateria, temperatura e memória
 - [Diário: Etapa 4, mmgr](docs/diario/etapa-4-mmgr.md): correção e consumo de bateria
 - [Diário: painel](docs/diario/painel.md): página de saúde, monitor de hosts e temperatura dos cômodos
+- [Diário: atualização automática](docs/diario/atualizacao.md): o celular busca os scripts novos sozinho
 - [Diário: limite de carga](docs/diario/limite-de-carga.md): kernel com teto de 4,11 V
 - [Diário: câmera](docs/diario/camera.md): correção de 1 byte no driver e foto pelo Termux
 - [Plano da Etapa 2](docs/plano-etapa-2.md): desbloqueio, TWRP e ROM
