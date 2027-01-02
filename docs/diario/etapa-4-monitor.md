@@ -57,6 +57,6 @@ Amostra, uma linha por hora ou mais (data, bateria, temperatura, estado, memóri
 
 A memória disponível caiu de cerca de 800 MB para 320 MB ao longo do teste, chegou a 68 MB na manhã de 29/12 e depois se recuperou em parte. Na época a causa ficou sem explicação.
 
-**Atualização de 01/01/2027:** o monitor gravava só a memória totalmente livre, sem o cache de arquivos que o Android libera quando precisa. Numa queda parecida (391 para 96 MB), o diagnóstico mostrou cerca de 900 MB em cache e swap sem uso, ou seja, não faltava memória. O [monitor.sh](../../scripts/monitor.sh) passou a contar o cache como disponível, então os números novos não se comparam com os desta etapa.
+**Atualização de 01/01/2027:** o monitor gravava só a memória totalmente livre, sem o cache de arquivos que o Android libera quando precisa. Numa queda parecida (391 para 96 MB), o diagnóstico mostrou cerca de 900 MB em cache e swap sem uso, ou seja, não faltava memória. O [monitor.sh](../../scripts/monitor.sh) passou a contar o cache como disponível, então os números novos não se comparam com os desta etapa. Instalado no celular em 01/01/2027 às 21:42: a memória disponível passou a aparecer em cerca de 1,1 GB, no painel e na nuvem. A medida é um pouco otimista (o Android informava cerca de 940 MB).
 
 Durante a etapa também foi corrigido um serviço que abortava sem parar: ver [o `mmgr`](etapa-4-mmgr.md). Não está demonstrado que ele cause a queda de memória.
