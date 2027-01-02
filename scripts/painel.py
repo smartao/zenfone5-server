@@ -482,17 +482,18 @@ def bloco_comodos():
 def memoria():
     """(disponivel, total) em MB, ou None.
 
-    Usa o "free", como o monitor.sh: o kernel 3.10 nao informa MemAvailable.
+    Disponivel = livre + cache de arquivos + slab recuperavel, como no
+    monitor.sh. O kernel 3.10 nao informa MemAvailable, e so a memoria livre
+    deixa de fora o cache, que o Android libera quando precisa.
     """
     try:
-        r = subprocess.run(["free", "-m"], capture_output=True, text=True, timeout=ESPERA)
-        for l in r.stdout.splitlines():
-            if l.startswith("Mem:"):
-                v = l.split()
-                return int(v[6]), int(v[1])
-    except (OSError, subprocess.TimeoutExpired, IndexError, ValueError):
-        pass
-    return None
+        with open("/proc/meminfo") as f:
+            kb = {l.split(":")[0]: int(l.split()[1]) for l in f}
+        disponivel = sum(kb[c] for c in
+                         ("MemFree", "Active(file)", "Inactive(file)", "SReclaimable"))
+        return disponivel // 1024, kb["MemTotal"] // 1024
+    except (OSError, KeyError, IndexError, ValueError):
+        return None
 
 
 def carga():
@@ -813,8 +814,8 @@ def bloco_saude(avisos, criticos):
     # envio para a nuvem continuam com a disponivel.
     memoria_texto, usadas = "sem acesso", []
     if mem:
-        livre, total_mb = mem
-        usada = total_mb - livre
+        disponivel, total_mb = mem
+        usada = total_mb - disponivel
         memoria_texto = "%d%% · %s" % (round(100 * usada / total_mb), tamanho(usada))
         for l in leituras:
             if l.get("memoria_mb", "").isdigit():
@@ -834,7 +835,7 @@ def bloco_saude(avisos, criticos):
     p.append(grafico(leituras, "temperatura", "🌡️ Temperatura", temperatura, 20, 50, "&deg;C", velho))
     p.append(grafico(usadas, "usada", "🧠 Memória usada", memoria_texto,
                      0, mem[1] if mem else 2048, "MB",
-                     nota="livre: %s" % tamanho(mem[0]) if mem else ""))
+                     nota="disponível: %s" % tamanho(mem[0]) if mem else ""))
     uso_cpu, valor_cpu = cpu()
     for rotulo, valor in (("⚙️ " + uso_cpu, valor_cpu), ("💾 Espaço livre",
                                   tamanho(disco.f_bavail * disco.f_frsize // 1048576))):

@@ -24,7 +24,7 @@ Instalar uma ROM custom (candidata: LineageOS 18.1, não oficial) e o Termux. Us
 | Loop depois do primeiro reinício | Corrigido; dois boots sem loop |
 | Estabilidade em repouso | Passou em um teste de 6h49; não descarta travamentos raros |
 | 3. Termux, SSH e serviços | Concluída: SSH por chave, com início automático |
-| 4. Monitor de saúde do próprio celular | Concluída; queda de memória em investigação |
+| 4. Monitor de saúde do próprio celular | Concluída |
 | `mmgr` (modem) abortando a cada 5 s | Corrigido; testado com um reinício |
 | Painel de saúde e monitor de hosts | No ar na rede de casa; voltou após um reinício |
 | Estado de casa no Claude Duet | Concluído; envia um resumo sem endereços para a Cloudflare |

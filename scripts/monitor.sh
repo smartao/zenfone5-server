@@ -14,7 +14,10 @@ ler() {
   carga=$(sed -n 's/.*"percentage": *\([0-9]*\).*/\1/p' <<< "$json")
   temp=$(sed -n 's/.*"temperature": *\([0-9.-]*\).*/\1/p' <<< "$json")
   estado=$(sed -n 's/.*"status": *"\([A-Z_]*\)".*/\1/p' <<< "$json")
-  mem=$(free -m | awk '/^Mem:/ {print $7}')
+  # Memoria disponivel: livre + cache de arquivos + slab recuperavel (o
+  # Android libera o cache quando precisa; o kernel 3.10 nao tem MemAvailable).
+  mem=$(awk '/^(MemFree|Active\(file\)|Inactive\(file\)|SReclaimable):/ {kb += $2}
+             END {print int(kb / 1024)}' /proc/meminfo)
   disco=$(df -Pk "$HOME" | awk 'NR==2 {print int($4/1024)}')
   # Sem resposta do Termux:API, a falha fica registrada na linha.
   [ -n "$estado" ] || estado="SEM_RESPOSTA"

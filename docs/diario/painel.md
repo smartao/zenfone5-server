@@ -131,7 +131,7 @@ Apagar `~/monitor/chave-lg`, reiniciar o painel e apagar o token no site da LG. 
 ## O que aprendemos
 
 - O `/proc/stat` é bloqueado neste Android, então o painel mostra a carga média da CPU.
-- A memória é lida pelo `free`, como no monitor.
+- A memória disponível é lida do `/proc/meminfo` (livre + cache de arquivos + slab recuperável), como no monitor. Até 01/01/2027 contava só a memória livre.
 
 ## Como voltar
 
