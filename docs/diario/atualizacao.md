@@ -1,6 +1,6 @@
 # Atualização automática dos scripts (01/01/2027)
 
-**Situação: instalada no ZenFone em 01/01/2027 às 22:16. Falta confirmar a primeira atualização vinda da `main`.**
+**Situação: funcionando no ZenFone desde 01/01/2027. A primeira mudança na `main` (dca4e04) chegou sozinha às 22:31, reiniciando só o monitor. O início junto com o celular ainda não foi testado com um reinício.**
 
 O [atualizar.sh](../../scripts/atualizar.sh) roda no Termux e, a cada 15 minutos, pergunta ao GitHub qual é o último commit da `main`. Se `painel.py`, `ar_lg.py` ou `monitor.sh` mudaram, ele:
 
