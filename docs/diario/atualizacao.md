@@ -1,6 +1,6 @@
 # Atualização automática dos scripts (01/01/2027)
 
-**Situação: pronta e testada em um celular simulado no computador. Ainda não instalada no ZenFone.**
+**Situação: instalada no ZenFone em 01/01/2027 às 22:16. Falta confirmar a primeira atualização vinda da `main`.**
 
 O [atualizar.sh](../../scripts/atualizar.sh) roda no Termux e, a cada 15 minutos, pergunta ao GitHub qual é o último commit da `main`. Se `painel.py`, `ar_lg.py` ou `monitor.sh` mudaram, ele:
 
@@ -40,4 +40,4 @@ nohup bash "$HOME/monitor/atualizar.sh" > /dev/null 2>&1 &
 
 ## Como voltar
 
-Apagar `~/.termux/boot/iniciar-atualizador` e rodar `pkill -f atualizar.sh`. A última versão anterior dos scripts fica em `~/monitor/anterior`.
+Apagar `~/.termux/boot/iniciar-atualizador` e rodar `pkill -f "[a]tualizar.sh"`. A última versão anterior dos scripts fica em `~/monitor/anterior`.

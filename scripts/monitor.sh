@@ -2,6 +2,7 @@
 # Monitor de saude do ZenFone: uma leitura a cada 5 minutos.
 # Uso: monitor.sh            fica rodando
 #      monitor.sh uma-vez    faz uma leitura e sai
+# No celular, o atualizar.sh traz as mudancas da main sozinho.
 
 PASTA="$HOME/monitor"
 CSV="$PASTA/saude.csv"
